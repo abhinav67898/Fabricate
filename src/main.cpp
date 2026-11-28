@@ -1,8 +1,8 @@
 #include <raylib.h>
 #include "../assets/Sprites/characterSprite.c"
-#include "../assets/Sprites/drillSprite.c"
 #include "../assets/Sprites/Conveyor_UPSprite.c"
 #include "../assets/Sprites/oresSprites.c"
+#include "../assets/Sprites/MiningDrillbasic.c"
 #include <iostream>
 #include <math.h>
 #include <raymath.h>
@@ -74,7 +74,10 @@ class World {
         Color tileColor;
         Terrain tiles[100][100];
         MachineData machinesTiles[100][100];
-        Texture2D drillTexture;
+        Texture2D drillTexture[12];
+        int drillFrame = 0;
+        float drillFrameTimer = 0.0f;
+        float drillFrameFPS = 24.0f;
 
         Texture2D conveyorTexture[15];
         int conveyorFrame = 0;
@@ -153,8 +156,10 @@ class World {
                             (float)(x*tileSize), 
                             (float)(y*tileSize)
                         };
-                        float scale = (float)tileSize/drillTexture.width;
-                        DrawTextureEx(drillTexture, positionDrill, 0.0f, scale, WHITE);
+                        int frame = machinesTiles[y][x].storedResources < 10 ? drillFrame : 0;
+                        float scale = (float)tileSize/drillTexture[frame].width;
+                        DrawTextureEx(drillTexture[frame], positionDrill, 0.0f, scale, WHITE);
+
                     }
 
                     if(machinesTiles[y][x].type == Machines::CONVEYOR) {
@@ -209,11 +214,32 @@ class World {
             }
         }
 
+        void LoadDrillTextures() {
+            for(int i = 0; i < 12; i++) {
+                Image frame = {
+                    (void*)miningdrillbasic_data[i], 
+                    16, 16, 1, 
+                    PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+                };
+
+                drillTexture[i] = LoadTextureFromImage(frame);
+                SetTextureFilter(drillTexture[i], TEXTURE_FILTER_POINT);
+            }
+        }
+
         void UpdateConveyorAnimation(float dt) {
             conveyorTimer += dt;
             while(conveyorTimer >= 1.0f / conveyorFPS) {
                 conveyorFrame = (conveyorFrame + 1) % 15;
                 conveyorTimer -= 1.0f / conveyorFPS;
+            }
+        }
+
+        void UpdateDrillAnimation(float dt) {
+            drillFrameTimer += dt;
+            while(drillFrameTimer >= 1.0f / drillFrameFPS) {
+                drillFrame = (drillFrame + 1) % 12;
+                drillFrameTimer -= 1.0f / drillFrameFPS;
             }
         }
 
@@ -289,6 +315,56 @@ class World {
                     return {0, 0};
             }
         }
+
+        void TransferItems() {
+            for(int y = 0; y < height; y++) {
+                for(int x = 0; x < width; x++) {
+                    if(machinesTiles[y][x].type == Machines::CONVEYOR) {
+                        if(machinesTiles[y][x].item.progress >= 1.0f) {
+                            Vector2 dir = getDirectionVector(machinesTiles[y][x].direction);
+
+                            int nextX = x + (int)dir.x;
+                            int nextY = y + (int)dir.y;
+                            if(machinesTiles[nextY][nextX].type == Machines::CONVEYOR) {
+                                if(machinesTiles[nextY][nextX].item.type == Items::NONE) {
+                                    machinesTiles[nextY][nextX].item = machinesTiles[y][x].item;
+                                    machinesTiles[nextY][nextX].item.progress = 0.0f;
+                                    machinesTiles[y][x].item = ItemData{};
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        void OutputDrillResources() {
+            for(int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    if(machinesTiles[y][x].type == Machines::DRILL && machinesTiles[y][x].storedResources > 0) {
+                        Vector2 dir = getDirectionVector(machinesTiles[y][x].direction);
+                        int nextX = x + (int)dir.x;
+                        int nextY = y + (int)dir.y;
+                        if(nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
+                            
+                                    switch(tiles[y][x]) {
+                                        case Terrain::IRON: 
+                                            machinesTiles[nextY][nextX].item.type = Items::IRON;
+                                            break;
+                                        case Terrain::COAL: 
+                                            machinesTiles[nextY][nextX].item.type = Items::COAL;
+                                        break;
+                                        case Terrain::COPPER: 
+                                            machinesTiles[nextY][nextX].item.type = Items::COPPER;
+                                        break;
+                                    };
+                        }
+                        
+                        
+                    }
+                }
+            }
+        }
 };
 
 class Player {
@@ -339,9 +415,6 @@ int main() {
     Image image = {(void*)charactersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     cout << ">> Image Object Intialized and Populated" << endl;
 
-    Image drillImage = {(void*)drillSprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-    cout << ">> Drill Object Intialized and Populated" << endl;
-
     world = {worldWidth, worldHeight, tileSize};
 
     //Initialise Window   
@@ -350,10 +423,9 @@ int main() {
     cout << ">> Window Created" << endl;
 
     player = {LoadTextureFromImage(image), {0} , (float)cellSize*10, (float)cellSize*10, 200.00f, 10};
-    world.drillTexture = LoadTextureFromImage(drillImage);
-    SetTextureFilter(world.drillTexture, TEXTURE_FILTER_POINT);
 
     world.LoadConveyorTextures();
+    world.LoadDrillTextures();
     world.LoadOresTextures();
     
     Camera2D camera = {{(float)cellSize*20, (float)cellSize*20}, {player.x, player.y}, 0.0f, 1.0f};
@@ -384,6 +456,9 @@ int main() {
         world.UpdateMachines(GetFrameTime());
         world.UpdateConveyorAnimation(GetFrameTime());
         world.UpdateItems(GetFrameTime());
+        world.UpdateDrillAnimation(GetFrameTime());
+        world.TransferItems();
+        world.OutputDrillResources();
 
         BeginDrawing();
             ClearBackground(GREEN);
@@ -481,26 +556,6 @@ int main() {
                 }
 
                 if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && validTile && player.inventory.iron >= 1 && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::NONE && selectedMachine == Machines::CONVEYOR) {
-                    // switch(world.tiles[mouseTileY][mouseTileX]) {
-                    //     case Terrain::IRON:
-                    //         player.inventory.iron -= 1;
-                    //         world.machinesTiles[mouseTileY][mouseTileX].direction = selectedDirection;
-                    //         world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
-                    //         break;
-                    //     case Terrain::COAL:
-                    //         player.inventory.iron -= 1;
-                    //         world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
-                    //         break;
-                    //     case Terrain::COPPER:
-                    //         player.inventory.iron -= 1;
-                    //         world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
-                    //         break;
-                    //     case Terrain::GRASS:
-                    //         player.inventory.iron -= 1;
-                    //         world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
-                    //     default:
-                    //         break;
-                    // }
                     if(world.tiles[mouseTileY][mouseTileX] != Terrain::WATER) {
                         player.inventory.iron -= 1;
                         world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
@@ -548,7 +603,9 @@ int main() {
     for(int i = 0; i < 15; i ++) {
         UnloadTexture(world.conveyorTexture[i]);
     }
-    UnloadTexture(world.drillTexture);
+    for(int i = 0; i < 12; i ++) {
+        UnloadTexture(world.drillTexture[i]);
+    };
     CloseWindow();
     return 0;
 }
