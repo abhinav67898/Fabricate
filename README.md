@@ -19,7 +19,7 @@ I got inspired by Factorio (I am an addit) and Mindustry
 - MSYS2 UCRT64
 - Git
 
-### Clone the REpo
+### Clone the Repo
 
 ```bash
 git clone https://github.com/abhinav67898/Fabricate.git
@@ -35,7 +35,7 @@ g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 ```
 
 If u don't wanna alla ts then u can just 
-Download "Fabricate.exe" from the releases Section and RUN ITTTT...
+Download "Fabricate.exe" and RUN ITTTT...
 
 ---
 
