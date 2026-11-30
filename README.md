@@ -1,68 +1,141 @@
-### FABRICATE 
+# FABRICATE
 
-File Structure 
+So, it's a factory based 2D and automation game made using Cpp and raylib. 
 
-src - C++ Source Code
-assets - Textures, Sprites and other resources
-build - Compiled Executables
-.gitignore - Files git should ignore
+You'll have to mine resources and build machines and automate production and make a good factory
 
-### How to Run
+I got inspired by Factorio (I am an addit) and Mindustry
 
-Git clone then - 
-g++ src/main.cpp -o Fabricate.exe -lraylib -lopengl32 -lgdi32 -lwinmm && Fabricate.exe
+**Current Version:** v1.0-alpha.1
+**Development Status:** Active 
 
-to Play just download "Factorio.exe" and run it lol
+---
+## Installation and How to run
 
-### Current Controls
-- W, A, S, D -> Player Movement
-- Left Click -> Mine resources
-- Right Mouse Click (Press) -> Build
-- Right Mouse Click (Hold) -> Drag Building
+### Requirements
+
+- C++ Compiler (GCC / G++)
+- Raylib
+- MSYS2 UCRT64
+- Git
+
+### Clone the REpo
+
+```bash
+git clone https://github.com/abhinav67898/Fabricate.git
+cd Fabricate
+```
+
+### Compile and Run
+Use any terminal (won't run without the requirement though)
+
+```bash
+g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
+./Factorio.exe
+```
+
+If u don't wanna alla ts then u can just 
+Download "Fabricate.exe" from the releases Section and RUN ITTTT...
+
+---
+
+## Current Controls
+
+- WASD -> Player Movement
+- Left Mouse Click -> Mine Resources
+- Right Mouse Click -> Place Selected Machine
+- Hold Right Click -> Drag build Conveyors
 - 1 -> Select Mining Drill
 - 2 -> Select Conveyor
-- R -> Rotate Machine
-- E -> Hover and Collect Drill Resources
+- R -> Rotate Placement / Direcetion of the Conveyor
+- E -> Collect Resources From the Drill
 
-### Development Controls 
-- F -> Spawn Test Item
+### Development Controls
 
-### Shi used
-- Language -> C++ (I hate my descicion making)
-- Framework: RayLib
-- Development Enviorment: MSYS2 UCRT64
-- Version Control: Git & Github
+- F -> Spawn Text Item
 
-### v1.0 Progress
-- 100 x 100 tile based world
-- Procedural terrain generation (perlin noise)
-- mouse based tile selection
-- WASD Movement
-- delta time based moment
-- basic resource inventory
-- manual resource extraction
-- mining drill placement
-- resource based construction costs
-- mining drill storage
-- conveyor placenent and drag building
-- four direction conveyor rotation
-- coveyor and drill animation 
-- resource inventory counter
-- machine selection indicator
-- player and mouse coordinates
+## Development Progress - v1.0 Alpha
 
-### Work In Progress
-- Automatic Drill to conveyor Resource Transfer
-- Copper and coal item rendering
-- Machine Boundary validation
-- Bug Fixes
+### World Generation
+- [x] 100 x 100 tile based world
+- [x] terrain generation using Perlin Noise
+- [x] Multiple Terrain and resource Types
+- [x] Mouse based Tile Selction
 
-### Upcoming Freatures
-- Machine Removal
-- Storage Containers
-- Smelters and resource Processing
-- Crafting System
-- Automated Resource Chains
-- Electricity and Power Management
-- Custom UI nd HUD
-- Unique SHit 
+### Player 
+- [x] WASD Movement
+- [x] Delta time based movement
+- [x] diagonal movement
+- [x] Camera movement
+- [x] Basic Inventory
+- [x] Manual resource Extraction
+
+### Mining and Automation
+- [x] Mining Drill Placement
+- [x] contruction costs
+- [x] Internal Drill Storage
+- [x] Manual Drill resource collection
+- [x] AUtomatic Drill to conveyor resource output 
+- [x] Direction Resource output
+
+### Conveyor System
+- [x] Conveyor Placement
+- [x] Drag Building
+- [x] Conveyor Rotaion
+- [x] LERP
+- [x] Basic Conveyor Handling 
+
+### Graphics and Interface
+- [x] Player Sprite
+- [x] Animated Minind Drills (Love that shi)
+- [x] Animated Convyors 
+- [x] Resource Sprites
+
+---
+
+## Upcoming Freatures (v2.0-alpha1 ig?)
+
+- [] Machine Removal
+- [] Storage COntainers
+- [] Smelters and resource Processing
+- [] CRAFTING SYSTEMM
+- [] Automated Production 
+- [] Bijli aur pani (Electricity and Power management) 
+- [] World saving and loading and more
+- [] Custom UI and HUD
+- [] Terrain Textures
+- [] Sound Design 
+- [] Main menu and Settings 
+- [] Unique shit lol
+
+---
+
+## Tech stack
+
+- C++ -> Programming Language
+- Raylib -> GD Framework
+- GCC / G++ -> Compiler
+- MSYS2 UCRT64 -> Development Enviornment
+- Git & Hub -> Version COntorl
+
+---
+
+## File Structure
+
+```
+Fabricate/
+├── src/          # C++ source code
+├── assets/       # Textures, sprites and other resources
+├── build/        # Compiled executables
+├── .gitignore    # Files Git should ignore
+└── README.md     # You're reading this
+```
+
+---
+
+## Version History 
+
+v1.0-alpha.1 - Initial Prototype
+
+
+**Still Under Development. Probablly Broken somwhere ofc**
