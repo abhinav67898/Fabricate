@@ -120,6 +120,11 @@ class World {
             }
         }
 
+        //Function to test is a tile is valid or not
+        bool isValidtile(int x, int y) {
+            return (x >= 0 && x < width && y >=0 && y < height);
+        }
+
         void Draw() {
             for(int x = 0; x < 100; x++) {
                 for(int y = 0; y < 100; y++) {
@@ -288,48 +293,39 @@ class World {
             }
         }
 
-        void UpdateItems(float dt) {
-            for(int y = 0; y < height; y++) {
-                for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::CONVEYOR) {
-                        machinesTiles[y][x].item.progress += dt * 0.5f;
-                        machinesTiles[y][x].item.progress = Clamp(
-                            machinesTiles[y][x].item.progress, 0.0f, 1.0f
-                        );
-                    }
-                }
-            }
-        }
-
+        
         Vector2 getDirectionVector(Direction direction) {
             switch(direction) {
                 case Direction::UP:
-                    return {0, -1};
+                return {0, -1};
                 case Direction::DOWN: 
-                    return {0, 1};
+                return {0, 1};
                 case Direction::RIGHT:
                     return {1, 0};
                 case Direction::LEFT:
                     return {-1, 0};
                 default:
                     return {0, 0};
+                }
             }
-        }
 
         void TransferItems() {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::CONVEYOR) {
-                        if(machinesTiles[y][x].item.progress >= 1.0f) {
-                            Vector2 dir = getDirectionVector(machinesTiles[y][x].direction);
-
+                    MachineData& source = machinesTiles[y][x];
+                    if(source.type == Machines::CONVEYOR) {
+                        if(source.item.progress >= 1.0f) {
+                            Vector2 dir = getDirectionVector(source.direction);
                             int nextX = x + (int)dir.x;
                             int nextY = y + (int)dir.y;
-                            if(machinesTiles[nextY][nextX].type == Machines::CONVEYOR) {
-                                if(machinesTiles[nextY][nextX].item.type == Items::NONE) {
-                                    machinesTiles[nextY][nextX].item = machinesTiles[y][x].item;
-                                    machinesTiles[nextY][nextX].item.progress = 0.0f;
-                                    machinesTiles[y][x].item = ItemData{};
+                            
+                            MachineData& destination = machinesTiles[nextY][nextX];
+
+                            if(destination.type == Machines::CONVEYOR) {
+                                if(destination.item.type == Items::NONE) {
+                                    destination.item = source.item;
+                                    destination.item.progress = 0.0f;
+                                    source.item = ItemData{};
                                 }
                             }
                         }
@@ -338,29 +334,55 @@ class World {
             }
         }
 
+        void UpdateItems(float dt) {
+            for(int y = 0; y < height; y++) {
+                for(int x = 0; x < width; x++) {
+                    if(machinesTiles[y][x].type == Machines::CONVEYOR && machinesTiles[y][x].item.type != Items::NONE) {
+                        machinesTiles[y][x].item.progress += dt * 0.5f;
+                        machinesTiles[y][x].item.progress = Clamp(
+                            machinesTiles[y][x].item.progress, 0.0f, 1.0f
+                        );
+                    }
+                }
+            }
+        }
+        
         void OutputDrillResources() {
             for(int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::DRILL && machinesTiles[y][x].storedResources > 0) {
-                        Vector2 dir = getDirectionVector(machinesTiles[y][x].direction);
+                    MachineData& source = machinesTiles[y][x];
+                    if(source.type == Machines::DRILL && source.storedResources > 0) {
+                        Vector2 dir = getDirectionVector(source.direction);
                         int nextX = x + (int)dir.x;
                         int nextY = y + (int)dir.y;
-                        if(nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
-                            
-                                    switch(tiles[y][x]) {
-                                        case Terrain::IRON: 
-                                            machinesTiles[nextY][nextX].item.type = Items::IRON;
-                                            break;
-                                        case Terrain::COAL: 
-                                            machinesTiles[nextY][nextX].item.type = Items::COAL;
-                                        break;
-                                        case Terrain::COPPER: 
-                                            machinesTiles[nextY][nextX].item.type = Items::COPPER;
-                                        break;
-                                    };
+
+                        if(!isValidtile(nextX, nextY)) {
+                            continue;
+                        }
+
+                        MachineData& destination = machinesTiles[nextY][nextX];
+
+                        if(destination.type != Machines::CONVEYOR) {
+                            continue;
                         }
                         
-                        
+                        if(destination.item.type == Items::NONE) {
+                            switch(tiles[y][x]) {
+                                case Terrain::IRON: 
+                                    destination.item.type = Items::IRON;
+                                    break;
+                                case Terrain::COAL: 
+                                    destination.item.type = Items::COAL;
+                                    break;
+                                case Terrain::COPPER: 
+                                    destination.item.type = Items::COPPER;
+                                    break;
+                                default:
+                                    continue;
+                            };
+                            source.storedResources--;
+                            destination.item.progress = 0.0f;
+                        }
                     }
                 }
             }
