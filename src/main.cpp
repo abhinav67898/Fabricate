@@ -120,9 +120,19 @@ class World {
             }
         }
 
-        //Function to test is a tile is valid or not
         bool isValidtile(int x, int y) {
             return (x >= 0 && x < width && y >=0 && y < height);
+        }
+        
+        bool isConveyor(int x, int y) {
+            return(isValidtile(x,y) && machinesTiles[y][x].type == Machines::CONVEYOR);
+        }
+
+        bool isEmptyConveyor(int x, int y) {
+            return(isConveyor(x,y) && machinesTiles[y][x].item.type == Items::NONE);
+        }
+
+        void getTerrainItem(Terrain terrain) {
         }
 
         void Draw() {
@@ -156,18 +166,19 @@ class World {
         void DrawMachines() {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::DRILL) {
+                    MachineData& machine = machinesTiles[y][x];
+                    if(machine.type == Machines::DRILL) {
                         Vector2 positionDrill = {
                             (float)(x*tileSize), 
                             (float)(y*tileSize)
                         };
-                        int frame = machinesTiles[y][x].storedResources < 10 ? drillFrame : 0;
+                        int frame = machine.storedResources < 10 ? drillFrame : 0;
                         float scale = (float)tileSize/drillTexture[frame].width;
                         DrawTextureEx(drillTexture[frame], positionDrill, 0.0f, scale, WHITE);
 
                     }
 
-                    if(machinesTiles[y][x].type == Machines::CONVEYOR) {
+                    if(machine.type == Machines::CONVEYOR) {
                         Vector2 positionConveyor = {
                             (float)(x*tileSize),
                             (float)(y*tileSize)
@@ -182,7 +193,7 @@ class World {
                             (float)tileSize
                         };
                         Vector2 origin = { tileSize / 2.0f, tileSize/ 2.0f};
-                        float rotation = static_cast<int>(machinesTiles[y][x].direction) * 90.0f;
+                        float rotation = static_cast<int>(machine.direction) * 90.0f;
                         DrawTexturePro(conveyorTexture[conveyorFrame], source, dest, origin, rotation, WHITE);
                     }
                 }
@@ -192,13 +203,14 @@ class World {
         void UpdateMachines(float dt) {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::DRILL) {
-                        if(machinesTiles[y][x].storedResources < 10) {
-                            machinesTiles[y][x].timer +=dt;
-                            if(machinesTiles[y][x].timer >= 2.0f) {
-                                machinesTiles[y][x].storedResources += 1;
-                                machinesTiles[y][x].timer -= 2;
-                                cout << ">> Storage of machine at " << y << ", " << x << "is: " << machinesTiles[y][x].storedResources << "\n";
+                    MachineData& machine = machinesTiles[y][x];
+                    if(machine.type == Machines::DRILL) {
+                        if(machine.storedResources < 10) {
+                            machine.timer +=dt;
+                            if(machine.timer >= 2.0f) {
+                                machine.storedResources += 1;
+                                machine.timer -= 2;
+                                cout << ">> Storage of machine at " << y << ", " << x << "is: " << machine.storedResources << "\n";
                             }
                         }
                     }
@@ -264,9 +276,10 @@ class World {
         void drawItems() {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].item.type == Items::IRON) {
+                    MachineData& machine = machinesTiles[y][x];
+                    if(machine.item.type != Items::NONE) {
                         Vector2 dir = getDirectionVector(
-                            machinesTiles[y][x].direction
+                            machine.direction
                         );
 
                         Vector2 center = {
@@ -282,12 +295,20 @@ class World {
                             center, Vector2Scale(dir, tileSize / 2.0f)
                         );
 
-                        Vector2 positionOres = Vector2Lerp(start, end, machinesTiles[y][x].item.progress);
+                        Vector2 positionOres = Vector2Lerp(start, end, machine.item.progress);
 
                         positionOres.x -= 8.0f;
                         positionOres.y -= 8.0f;
 
-                        DrawTextureEx(oresTextures[0], positionOres, 0.0f, 1.0f, WHITE);
+                        if(machine.item.type == Items::IRON) {
+                            DrawTextureEx(oresTextures[0], positionOres, 0.0f, 1.0f, WHITE);
+                        }
+                        if(machine.item.type == Items::COPPER) {
+                            DrawTextureEx(oresTextures[1], positionOres, 0.0f, 1.0f, WHITE);
+                        }
+                        if(machine.item.type == Items::COAL) {
+                            DrawTextureEx(oresTextures[2], positionOres, 0.0f, 1.0f, WHITE);
+                        }
                     }
                 }
             }
@@ -313,11 +334,15 @@ class World {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
                     MachineData& source = machinesTiles[y][x];
-                    if(source.type == Machines::CONVEYOR) {
-                        if(source.item.progress >= 1.0f) {
+                    if(isConveyor(x,y)) {
+                        if(source.item.progress >= 1.0f && !isEmptyConveyor(x,y)) {
                             Vector2 dir = getDirectionVector(source.direction);
                             int nextX = x + (int)dir.x;
                             int nextY = y + (int)dir.y;
+
+                            if(!isValidtile(nextX, nextY)){
+                                continue;
+                            }
                             
                             MachineData& destination = machinesTiles[nextY][nextX];
 
@@ -337,10 +362,11 @@ class World {
         void UpdateItems(float dt) {
             for(int y = 0; y < height; y++) {
                 for(int x = 0; x < width; x++) {
-                    if(machinesTiles[y][x].type == Machines::CONVEYOR && machinesTiles[y][x].item.type != Items::NONE) {
-                        machinesTiles[y][x].item.progress += dt * 0.5f;
-                        machinesTiles[y][x].item.progress = Clamp(
-                            machinesTiles[y][x].item.progress, 0.0f, 1.0f
+                    MachineData& machine = machinesTiles[y][x];
+                    if(isConveyor(x,y) && machine.item.type != Items::NONE) {
+                        machine.item.progress += dt * 0.5f;
+                        machine.item.progress = Clamp(
+                            machine.item.progress, 0.0f, 1.0f
                         );
                     }
                 }
@@ -362,7 +388,7 @@ class World {
 
                         MachineData& destination = machinesTiles[nextY][nextX];
 
-                        if(destination.type != Machines::CONVEYOR) {
+                        if(!isConveyor(nextX, nextY)) {
                             continue;
                         }
                         
@@ -535,21 +561,10 @@ int main() {
                         if(player.inventory.iron >=5) {
                             // cout << "Player Has Sufficient Iron: " << player.inventory.iron <<"\n";
                             if(world.machinesTiles[mouseTileY][mouseTileX].type == Machines::NONE && selectedMachine == Machines::DRILL) {
-                                switch(world.tiles[mouseTileY][mouseTileX]) {
-                                    case Terrain::IRON:
-                                        player.inventory.iron -= 5;
-                                        world.machinesTiles[mouseTileY][mouseTileX].type = Machines::DRILL;
-                                        break;
-                                    case Terrain::COAL:
-                                        player.inventory.iron -= 5;
-                                        world.machinesTiles[mouseTileY][mouseTileX].type = Machines::DRILL;
-                                        break;
-                                    case Terrain::COPPER:
-                                        player.inventory.iron -= 5;
-                                        world.machinesTiles[mouseTileY][mouseTileX].type = Machines::DRILL;
-                                        break;
-                                    default:
-                                        break;
+                                if(world.tiles[mouseTileY][mouseTileX] != Terrain::WATER && world.tiles[mouseTileY][mouseTileX] != Terrain::GRASS) {
+                                    player.inventory.iron -= 5;
+                                    world.machinesTiles[mouseTileY][mouseTileX].type = Machines::DRILL;
+                                    world.machinesTiles[mouseTileY][mouseTileX].direction = selectedDirection;
                                 }
                             };
                         };
@@ -557,7 +572,7 @@ int main() {
                 };
 
                 
-                if(IsKeyPressed(KEY_E) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL && validTile) {
+                if(IsKeyPressed(KEY_E) && validTile && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL) {
                     int temp = world.machinesTiles[mouseTileY][mouseTileX].storedResources;
                     switch(world.tiles[mouseTileY][mouseTileX]) {
                         case Terrain::IRON:
