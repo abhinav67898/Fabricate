@@ -33,10 +33,6 @@ Use any terminal (won't run without the requirement though)
 g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 ./Factorio.exe
 ```
-
-If u don't wanna alla ts then u can just 
-Download "Fabricate.exe" and RUN ITTTT...
-
 ---
 
 ## Current Controls
