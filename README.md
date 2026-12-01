@@ -127,7 +127,8 @@ Fabricate/
 
 ## Version History 
 
-v1.0-alpha.1 - Initial Prototype
+v1.0.0-alpha.1 - Initial Prototype
+v1.0.0-alpha.2 - Refactoring and Optimization
 
 
 **Still Under Development. Probablly Broken somwhere ofc**
