@@ -6,7 +6,7 @@ You'll have to mine resources and build machines and automate production and mak
 
 I got inspired by Factorio (I am an addit) and Mindustry
 
-**Current Version:** v1.0-alpha.1
+**Current Version:** [v1.0-alpha.2](https://github.com/abhinav67898/Fabricate/releases/tag/v1.0.0-alpha2)
 **Development Status:** Active 
 
 ---
