@@ -31,7 +31,7 @@ Use any terminal (won't run without the requirement though)
 
 ```bash
 g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
-./Factorio.exe
+./Fabricate.exe
 ```
 ---
 
@@ -45,10 +45,6 @@ g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 - 2 -> Select Conveyor
 - R -> Rotate Placement / Direcetion of the Conveyor
 - E -> Collect Resources From the Drill
-
-### Development Controls
-
-- F -> Spawn Text Item
 
 ## Development Progress - v1.0 Alpha
 

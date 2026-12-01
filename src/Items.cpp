@@ -1,0 +1,47 @@
+#include <raylib.h>
+#include "Types.h"
+#include "World.h"
+#include "raymath.h"
+
+void World::UpdateItems(float dt) {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& machine = machinesTiles[y][x];
+            if(isConveyor(x,y) && machine.item.type != Items::NONE) {
+                machine.item.progress += dt * 0.5f;
+                machine.item.progress = Clamp(
+                    machine.item.progress, 0.0f, 1.0f
+                );
+            }
+        }
+    }
+}
+
+void World::TransferItems() {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& source = machinesTiles[y][x];
+            if(isConveyor(x,y)) {
+                if(source.item.progress >= 1.0f && !isEmptyConveyor(x,y)) {
+                    Vector2 dir = getDirectionVector(source.direction);
+                    int nextX = x + (int)dir.x;
+                    int nextY = y + (int)dir.y;
+
+                    if(!isValidtile(nextX, nextY)){
+                        continue;
+                    }
+                    
+                    MachineData& destination = machinesTiles[nextY][nextX];
+
+                    if(destination.type == Machines::CONVEYOR) {
+                        if(destination.item.type == Items::NONE) {
+                            destination.item = source.item;
+                            destination.item.progress = 0.0f;
+                            source.item = ItemData{};
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
