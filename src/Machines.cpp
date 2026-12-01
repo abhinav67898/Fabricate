@@ -75,3 +75,31 @@ void World::OutputDrillResources() {
         }
     }
 }
+
+int World::getStorageCount(const StorageData& storage) {
+    return(storage.coal + storage.iron + storage.copper);
+}
+
+bool World::isStorageFull(const StorageData& storage) {
+    return(getStorageCount(storage) >= storage.capacity);
+}
+
+bool World::insertIntoStorage(StorageData& storage, Items item) {
+    if(isStorageFull(storage) || item == Items::NONE) {
+        return false;
+    }
+    switch(item) {
+        case Items::COAL:
+            storage.coal++;
+            break;
+        case Items::COPPER:
+            storage.copper++;
+            break;
+        case Items::IRON:
+            storage.iron++;
+            break;
+        default:
+            return false;
+    }
+    return true;
+}

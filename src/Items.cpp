@@ -45,3 +45,30 @@ void World::TransferItems() {
         }
     }
 }
+
+void World::transferConveyorToStorage() {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& source = machinesTiles[y][x];
+            if(isConveyor(x,y)) {
+                if(source.item.progress >= 1.0f && !isEmptyConveyor(x,y)) {
+                    Vector2 dir = getDirectionVector(source.direction);
+                    int nextX = x + (int)dir.x;
+                    int nextY = y + (int)dir.y;
+
+                    if(!isValidtile(nextX, nextY)){
+                        continue;
+                    }
+                    
+                    MachineData& destination = machinesTiles[nextY][nextX];
+                    if(destination.type == Machines::STORAGE) {
+                        if(insertIntoStorage(destination.storage, source.item.type)) {
+                            source.item.type = Items::NONE;
+                            source.item = ItemData{};
+                        } 
+                    }
+                }
+            }
+        }
+    }
+}

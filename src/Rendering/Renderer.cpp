@@ -114,3 +114,24 @@ void World::drawItems() {
         }
     }
 }
+
+void World::drawStorageUI(int mouseTileX, int mouseTileY) {
+    if(!isValidtile(mouseTileX, mouseTileY)) {
+        return;
+    }
+
+    MachineData& machine = machinesTiles[mouseTileY][mouseTileX];
+
+    if(machine.type != Machines::STORAGE) {
+        return;
+    }
+
+    StorageData& storage = machine.storage;
+    
+    DrawRectangle(10, 160, 220, 160, DARKGRAY);
+    DrawText("Basic Storage", 15, 165, 20, WHITE);
+    DrawText(TextFormat("Iron: %i", storage.iron), 15, 180, 20, WHITE);
+    DrawText(TextFormat("Copper: %i", storage.copper), 15, 195, 20, WHITE);
+    DrawText(TextFormat("Coal: %i", storage.coal), 15, 210, 20, WHITE);
+    DrawText(TextFormat("Capacity: %i / %i", getStorageCount(storage), storage.capacity), 15, 265, 20, WHITE);
+}

@@ -29,6 +29,7 @@ class World {
         void Draw(); //Terrain Draw
         void DrawMachines(); //Machine Drawing
         void drawItems(); //Draw Items
+        void drawStorageUI(int mouseTileX, int mouseTileY);
 
         //Textures Loading
         void LoadConveyorTextures();
@@ -43,6 +44,12 @@ class World {
         void UpdateItems(float dt);
         void TransferItems();
         void OutputDrillResources();
+        
+        //Storage Functions
+        int getStorageCount(const StorageData& storage);
+        bool isStorageFull(const StorageData& storage);
+        bool insertIntoStorage(StorageData& storage, Items item);
+        void transferConveyorToStorage();
 
         //Validation Functions
         bool isValidtile(int x, int y);

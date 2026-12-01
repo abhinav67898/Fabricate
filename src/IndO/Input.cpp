@@ -106,11 +106,28 @@ void HandleMachinePlacement(Player& player, World& world, int mouseTileX, int mo
     }
 }
 
+void collectFromStorage(World& world, playerInventory& inventory, int mouseTileX, int mouseTileY) {
+    if(!world.isValidtile(mouseTileX, mouseTileY)) {
+        return;
+    }
+
+    if(IsKeyPressed(KEY_E) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::STORAGE) {
+        StorageData& storage = world.machinesTiles[mouseTileY][mouseTileX].storage;
+        inventory.iron += storage.iron;
+        storage.iron = 0;
+        inventory.copper += storage.copper;
+        storage.copper = 0;
+        inventory.coal += storage.coal;
+        storage.coal = 0;
+    }
+}
+
 void HandleInput(
     Player& player, 
     World& world,
     Machines& selectedMachine,
     Direction& selectedDirection,
+    playerInventory& inventory,
     int mouseTileX,
     int mouseTileY
 ) {
@@ -119,4 +136,5 @@ void HandleInput(
     HandleManualMining(player, world, mouseTileX, mouseTileY);
     HandleManualMachineResourceExtraction(player, world, mouseTileX, mouseTileY);
     HandleMachinePlacement(player, world, mouseTileX, mouseTileY, selectedMachine, selectedDirection);
+    collectFromStorage(world, inventory, mouseTileX, mouseTileY);
 }

@@ -9,6 +9,7 @@ void HandleInput(
     World& world,
     Machines& selectedMachine,
     Direction& selectedDirection,
+    playerInventory& inventory,
     int mouseTileX,
     int mouseTileY
 );

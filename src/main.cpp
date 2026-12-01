@@ -36,7 +36,7 @@ int main() {
         int mouseTileX = (int)floor(mousePosition.x/tileSize);
         int mouseTileY = (int)floor(mousePosition.y/tileSize);
 
-        HandleInput(player, world, selectedMachine, selectedDirection, mouseTileX, mouseTileY);
+        HandleInput(player, world, selectedMachine, selectedDirection, player.inventory, mouseTileX, mouseTileY);
         float dt = GetFrameTime();
 
         world.UpdateMachines(dt);
@@ -45,6 +45,8 @@ int main() {
         world.UpdateDrillAnimation(dt);
         world.TransferItems();
         world.OutputDrillResources();
+        world.transferConveyorToStorage();
+
         BeginDrawing();
             ClearBackground(GREEN);
         
@@ -94,6 +96,7 @@ int main() {
             DrawText(TextFormat("Iron: %d", player.inventory.iron), 10, 70, 20, WHITE);
             DrawText(TextFormat("Copper: %d", player.inventory.copper), 10, 100, 20, WHITE);
             DrawText(TextFormat("Coal: %d", player.inventory.coal), 10, 130, 20, WHITE);
+            world.drawStorageUI(mouseTileX, mouseTileY);
         EndDrawing();
     };
 
