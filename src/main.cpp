@@ -55,6 +55,7 @@ int main() {
                 world.DrawMachines();
                 world.drawItems();
                 player.Draw();
+                world.DrawMachinePreview(mouseTileX, mouseTileY, selectedMachine, selectedDirection, player.inventory);
                 if(world.isValidtile(mouseTileX, mouseTileY)) {
                     DrawRectangleLines(
                         mouseTileX * tileSize,
@@ -72,25 +73,7 @@ int main() {
                     10, 160, 20, WHITE
                 );
             }
-
-            const char* machineName = "";
-            switch(selectedMachine) {
-                case Machines::DRILL:
-                    machineName = "Drill";
-                    break;
-                case Machines::CONVEYOR:
-                    machineName = "Conveyor";
-                    break;
-                case Machines::STORAGE:
-                    machineName = "Storage";
-                    break;
-                default:
-                    machineName = "None";
-                    break;
-
-            };
-
-            DrawText(TextFormat("Selected: %s", machineName), 10, 190, 20, WHITE);
+            world.DrawMachineInfo(selectedMachine, player.inventory);
             DrawText(TextFormat("X: %.2f | Y: %2.f", mousePosition.x, mousePosition.y), 10, 40, 20, BLACK);
             DrawText(TextFormat("X : %.2f | Y: %.2f", player.x, player.y), 10, 10, 20, BLACK);
             DrawText(TextFormat("Iron: %d", player.inventory.iron), 10, 70, 20, WHITE);

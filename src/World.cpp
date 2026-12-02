@@ -56,6 +56,27 @@ bool World::isEmptyTile(int x, int y) {
     return(isValidtile(x,y) && machinesTiles[y][x].type == Machines::NONE);
 }
 
+bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventory& inventory) {
+    if(!isValidtile(x,y)) {
+        return false;
+    }
+    if(tiles[y][x] == Terrain::WATER) {
+        return false;
+    }
+    if(machinesTiles[y][x].type != Machines::NONE) {
+        return false;
+    }
+    switch(machine) {
+        case Machines::DRILL:
+            return(inventory.iron >= getMachineCost(machine) && tiles[y][x] != Terrain::GRASS);
+        case Machines::CONVEYOR:
+        case Machines::STORAGE:
+            return(inventory.iron >= getMachineCost(machine));
+        default:
+            return false;
+    }
+}
+
 Vector2 World::getDirectionVector(Direction direction) {
         switch(direction) {
             case Direction::UP:
@@ -68,5 +89,18 @@ Vector2 World::getDirectionVector(Direction direction) {
                 return {-1, 0};
             default:
                 return {0, 0};
+    }
+}
+
+const char* World::getMachineName(Machines machine) {
+    switch(machine) {
+        case Machines::CONVEYOR:
+            return "CONVEYOR";
+        case Machines::DRILL:
+            return "DRILL";
+        case Machines::STORAGE:
+            return "STORAGE";
+        default:
+            return "NONE";
     }
 }

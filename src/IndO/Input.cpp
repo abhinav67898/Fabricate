@@ -78,32 +78,20 @@ void HandleManualMachineResourceExtraction(Player& player, World& world, int mou
 }
 
 void HandleMachinePlacement(Player& player, World& world, int mouseTileX, int mouseTileY, Machines& selectedMachine, Direction& selectedDirection) {
-    if(!world.isValidtile(mouseTileX, mouseTileY)) {
+    if(!IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
         return;
     }
-    if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-        if(world.tiles[mouseTileY][mouseTileX] != Terrain::WATER) {
-            if(world.machinesTiles[mouseTileY][mouseTileX].type == Machines::NONE) {
-                //Drill Placement
-                if(player.inventory.iron >= 5 && selectedMachine == Machines::DRILL && world.tiles[mouseTileY][mouseTileX] != Terrain::GRASS) {
-                    player.inventory.iron -= 5;
-                    world.machinesTiles[mouseTileY][mouseTileX].type = Machines::DRILL;
-                    world.machinesTiles[mouseTileY][mouseTileX].direction = selectedDirection;
-                }
-                //Conveyor Placement
-                if(player.inventory.iron >= 1 && selectedMachine == Machines::CONVEYOR) {
-                    player.inventory.iron -= 1;
-                    world.machinesTiles[mouseTileY][mouseTileX].type = Machines::CONVEYOR;
-                    world.machinesTiles[mouseTileY][mouseTileX].direction = selectedDirection;
-                }
-                //Storage Placement
-                if(player.inventory.iron >= 10 && selectedMachine == Machines::STORAGE) {
-                    player.inventory.iron -= 10;
-                    world.machinesTiles[mouseTileY][mouseTileX].type = Machines::STORAGE;
-                }
-            }
-        }
+
+    if(!world.canPlaceMachine(mouseTileX, mouseTileY, selectedMachine, player.inventory)) {
+        return;
     }
+
+    int costToDeduct = world.getMachineCost(selectedMachine);
+    player.inventory.iron -= costToDeduct;
+
+    MachineData& machine = world.machinesTiles[mouseTileY][mouseTileX];
+    machine.type = selectedMachine;
+    machine.direction = selectedDirection;
 }
 
 void collectFromStorage(World& world, playerInventory& inventory, int mouseTileX, int mouseTileY) {
@@ -122,6 +110,59 @@ void collectFromStorage(World& world, playerInventory& inventory, int mouseTileX
     }
 }
 
+void HandleMachineRemoval(Player& player, World& world, int mouseTileX, int mouseTileY) {
+    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        if(!world.isValidtile(mouseTileX, mouseTileY)) {
+            return;
+        }
+        MachineData& machine = world.machinesTiles[mouseTileY][mouseTileX];
+        if(machine.type == Machines::NONE) {
+            return;
+        }
+        switch(machine.type) {
+            case Machines::CONVEYOR:
+                switch(machine.item.type) {
+                    case Items::COPPER:
+                        player.inventory.copper += 1;
+                        break;
+                    case Items::COAL:
+                        player.inventory.coal += 1;
+                        break;
+                    case Items::IRON:
+                        player.inventory.iron += 1;
+                        break;
+                    default:
+                        break;
+                }
+                break;
+            case Machines::DRILL:
+                switch(world.tiles[mouseTileY][mouseTileX]) {
+                    case Terrain::COAL:
+                    player.inventory.coal += machine.storedResources;
+                    break;
+                    case Terrain::COPPER:
+                    player.inventory.copper += machine.storedResources;
+                    break;
+                    case Terrain::IRON:
+                    player.inventory.iron += machine.storedResources;  
+                    break;
+                    default: 
+                    break; 
+                }
+                break;
+            case Machines::STORAGE:
+                player.inventory.iron += machine.storage.iron;
+                player.inventory.coal += machine.storage.coal;
+                player.inventory.copper += machine.storage.copper;
+                break;
+            default:
+                return;
+        }
+        player.inventory.iron += world.getMachineCost(machine.type);
+        machine = MachineData{};
+    }
+}
+
 void HandleInput(
     Player& player, 
     World& world,
@@ -137,4 +178,5 @@ void HandleInput(
     HandleManualMachineResourceExtraction(player, world, mouseTileX, mouseTileY);
     HandleMachinePlacement(player, world, mouseTileX, mouseTileY, selectedMachine, selectedDirection);
     collectFromStorage(world, inventory, mouseTileX, mouseTileY);
+    HandleMachineRemoval(player, world, mouseTileX, mouseTileY);
 }

@@ -30,12 +30,16 @@ class World {
         void DrawMachines(); //Machine Drawing
         void drawItems(); //Draw Items
         void drawStorageUI(int mouseTileX, int mouseTileY);
+        void DrawMachinePreview(int mouseTileX, int mouseTileY, Machines selectedMachine, Direction selectedDirection, const playerInventory& inventory);
 
         //Textures Loading
         void LoadConveyorTextures();
         void LoadDrillTextures();
         void LoadOresTextures();
         void LoadStorageTextures();
+
+        //UI Functions
+        void DrawMachineInfo(Machines selectedMachine, const playerInventory& inventory);
 
         //Machine Updates
         void UpdateMachines(float dt);
@@ -57,7 +61,11 @@ class World {
         bool isEmptyConveyor(int x, int y);
         bool isStorageContainer(int x, int y);
         bool isEmptyTile(int x, int y);
+        bool canPlaceMachine(int x, int y, Machines machine, const playerInventory& inventory);
 
         //Helper Functions
         Vector2 getDirectionVector(Direction Direction);
+        void DrawDirectionIndicator(int x, int y, Direction Direction);
+        int getMachineCost(Machines machine);
+        const char* getMachineName(Machines machine);
 };

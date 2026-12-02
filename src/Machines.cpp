@@ -103,3 +103,16 @@ bool World::insertIntoStorage(StorageData& storage, Items item) {
     }
     return true;
 }
+
+int World::getMachineCost(Machines machine) {
+    switch(machine) {
+        case Machines::DRILL: 
+            return 5;
+        case Machines::CONVEYOR:
+            return 1;
+        case Machines::STORAGE:
+            return 10;
+        default:
+            return 0;
+    }
+}

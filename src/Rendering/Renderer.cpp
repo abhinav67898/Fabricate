@@ -45,7 +45,6 @@ void World::DrawMachines() {
                 int frame = machine.storedResources < 10 ? drillFrame : 0;
                 float scale = (float)tileSize/drillTexture[frame].width;
                 DrawTextureEx(drillTexture[frame], positionDrill, 0.0f, scale, WHITE);
-
             }
 
             if(isConveyor(x,y)) {
@@ -72,6 +71,81 @@ void World::DrawMachines() {
         }
     }
 };
+
+void World::DrawMachinePreview(int x, int y, Machines selectedMachine, Direction selectedDirection, const playerInventory& inventory) {
+    if(!isValidtile(x, y)) {
+        return;
+    }
+
+    bool canPlaceMachinePerm = canPlaceMachine(x, y, selectedMachine, inventory);
+    Color tint = Fade(canPlaceMachinePerm ? GREEN : RED, 0.5f);
+
+    switch(selectedMachine) {
+        case Machines::DRILL: {
+            Vector2 positionDrill = {(float)(x*tileSize), (float)(y*tileSize)};
+            float scaleDrill = (float)tileSize/drillTexture[0].width;
+            DrawTextureEx(drillTexture[0], positionDrill, 0.0f, scaleDrill, tint);
+            break;
+        }
+        case Machines::CONVEYOR: {
+            Rectangle source = {0, 0, 16, 16};
+            Rectangle dest = {
+                x * tileSize + tileSize / 2.0f,
+                y * tileSize + tileSize / 2.0f,
+                (float)tileSize, (float)tileSize
+            };
+            Vector2 origin = {tileSize/2.0f, tileSize/2.0f};
+            float rotation = static_cast<int>(selectedDirection) * 90.0f;
+            DrawTexturePro(conveyorTexture[conveyorFrame], source, dest, origin, rotation, tint); 
+            break;
+        }
+        case Machines::STORAGE: {
+            Vector2 positionStorage =  {
+                    (float)(x*tileSize),
+                    (float)(y*tileSize)
+            };
+            float scaleStorage = (float)tileSize/storageContainerTexture.width;
+            DrawTextureEx(storageContainerTexture, positionStorage, 0.0f, scaleStorage, tint);
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL) {
+        DrawDirectionIndicator(x, y, selectedDirection);
+    }
+}
+
+void World::DrawDirectionIndicator(int x, int y, Direction direction) {
+    if(!isValidtile(x,y)) {
+        return;
+    }
+    Vector2 center = {
+        x * tileSize + tileSize / 2.0f,
+        y * tileSize + tileSize / 2.0f
+    };
+    float length = tileSize * 0.75f;
+    Vector2 dir = getDirectionVector(direction);
+    Vector2 end = {
+        center.x + dir.x * length,
+        center.y + dir.y * length
+    };
+    DrawLineEx(center, end, 2.0f, WHITE);
+    Vector2 perpendicular = {-dir.y, dir.x};
+    float back = tileSize * 0.1875f;
+    float side = tileSize * 0.125f;
+    Vector2 pointA = {
+        end.x - dir.x * back + perpendicular.x * side,
+        end.y - dir.y * back + perpendicular.y * side
+    };
+    Vector2 pointB = {
+        end.x - dir.x * back - perpendicular.x * side,
+        end.y - dir.y * back - perpendicular.y * side
+    };
+    DrawLineEx(end, pointA, 2.0f, WHITE);
+    DrawLineEx(end, pointB, 2.0f, WHITE);
+}
 
 
 void World::drawItems() {
@@ -130,8 +204,8 @@ void World::drawStorageUI(int mouseTileX, int mouseTileY) {
     
     DrawRectangle(10, 160, 220, 160, DARKGRAY);
     DrawText("Basic Storage", 15, 165, 20, WHITE);
-    DrawText(TextFormat("Iron: %i", storage.iron), 15, 180, 20, WHITE);
-    DrawText(TextFormat("Copper: %i", storage.copper), 15, 195, 20, WHITE);
-    DrawText(TextFormat("Coal: %i", storage.coal), 15, 210, 20, WHITE);
-    DrawText(TextFormat("Capacity: %i / %i", getStorageCount(storage), storage.capacity), 15, 265, 20, WHITE);
+    DrawText(TextFormat("Iron: %i", storage.iron), 15, 185, 20, WHITE);
+    DrawText(TextFormat("Copper: %i", storage.copper), 15, 205, 20, WHITE);
+    DrawText(TextFormat("Coal: %i", storage.coal), 15, 225, 20, WHITE);
+    DrawText(TextFormat("Capacity: %i / %i", getStorageCount(storage), storage.capacity), 15, 245, 20, WHITE);
 }
