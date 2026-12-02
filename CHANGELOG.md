@@ -1,3 +1,59 @@
+## v1.0.0-alpha3 - Storage and Interaction
+
+### Added:
+- Functional Storage Containers
+- Storage Management (100 resources per container)
+- Automatic Conveyor to storage transportation
+- Storage Resource collection using "E" key
+- Storage UI
+- Machine Removal using "Left mouse click"
+- Drag to destroy 
+- Placement and direction indicators
+- Machine Info HUD
+
+### Changes:
+
+#### Codebase
+- Removed unused variables and repeated conditions
+- Refactored Machine Placement and removal functions
+- Machine Placement and Machine Construction
+- Helper functions
+
+#### Gameplay
+- "LMB" to Mine and remove stuff
+- Storage containers can hold different stuff simultaneously
+- Improved UI
+
+#### Interface
+- Screen Relative Positioning
+- Improved Storage UI
+- Improved Machine Selection Information
+- Directional Arrows
+
+### Fixes
+- Incorrect Machine Refunds
+- resourse loss
+- HUD Positioning
+- Mouse input conflicts
+- Direction Indications
+
+### Limitations
+- No resource Processing or smelting system
+- No crafting system
+- no electricity or power management
+- World rendering isn't optimised
+- No world saving or laoding
+- Game Progression not implemented
+- Basic UI and Terrain graphics
+
+### Development Notes
+
+Pluh, alpha3 was mostly about making factorio playable lol and on the side improved UI and all, Still in dev mode but we'll improve :D
+
+Alpha4 would be focus on resource processing, smelting and production chains :P
+
+---
+
 ## v1.0.0-alpha2 - Refactoring and Optimization
 
 ### Added:
