@@ -6,7 +6,7 @@ You'll have to mine resources and build machines and automate production and mak
 
 I got inspired by Factorio (I am an addit) and Mindustry
 
-**Current Version:** [v1.0-alpha.2](https://github.com/abhinav67898/Fabricate/releases/tag/v1.0.0-alpha2)
+**Current Version:** [v1.0-alpha.4](https://github.com/abhinav67898/Fabricate/releases/tag/v1.0.0-alpha2)
 **Development Status:** Active 
 
 ---
@@ -43,6 +43,9 @@ g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 - Hold Right Click -> Drag build Conveyors
 - 1 -> Select Mining Drill
 - 2 -> Select Conveyor
+- 3 -> Select Storage
+- 4 -> Select Smelter 
+- 5 -> Select Caster
 - R -> Rotate Placement / Direcetion of the Conveyor
 - E -> Collect Resources From the Drill
 
@@ -127,8 +130,9 @@ Fabricate/
 
 ## Version History 
 
-v1.0.0-alpha.1 - Initial Prototype
-v1.0.0-alpha.2 - Refactoring and Optimization
-
+v1.0.0-alpha1 - Initial Prototype
+v1.0.0-alpha2 - Refactoring and Optimization
+v1.0.0-alpha3 - Storage and Interaction
+v1.0.0-alpha4 - Resource Processing and Smelting - 2026-12-04
 
 **Still Under Development. Probablly Broken somwhere ofc**

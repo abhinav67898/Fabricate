@@ -1,3 +1,29 @@
+## v1.0.0-alpha4 - Resource Processing and Smelting
+
+### Added:
+- Smelter for converting iron ore into molten iron
+- Caster for converting molten iron into iron ingots
+- it'll go smthn like this: Drill -> smelter -> caster -> "IRON INGOTSSSS"
+- Input and output buffers for processing machines
+- Molten iron and iron ingots.
+- Animated spirtes 
+- Processor Ui and all 
+- Keyboard Shortcuts:
+    - 4: Smelter
+    - 5: Caster
+
+### Changes:
+- Processordata structure for current and future processing machines
+- Synchronised Processor animations w/ progress
+
+### Fixes:
+- None
+
+### Known Issues
+- User Interface 
+
+---
+
 ## v1.0.0-alpha3 - Storage and Interaction
 
 ### Added:

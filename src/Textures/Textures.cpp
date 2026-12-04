@@ -7,6 +7,10 @@
 #include "../../assets/Sprites/oresSprites.c"
 #include "../../assets/Sprites/MiningDrillbasic.c"
 #include "../../assets/Sprites/storageContainerSprite.c"
+#include "../../assets/Sprites/CasterSprite.c"
+#include "../../assets/Sprites/SmelterSprite.c"
+#include "../../assets/Sprites/IngotSprites.c"
+#include "../../assets/Sprites/moltenIronBlobSprite.c"
 
 void Player::LoadPlayerTexture() {
     Image playerImage = {(void*)charactersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
@@ -56,4 +60,55 @@ void World::LoadStorageTextures() {
     Image storageContainerImage = {(void*)storagecontainersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     storageContainerTexture = LoadTextureFromImage(storageContainerImage);
     SetTextureFilter(storageContainerTexture, TEXTURE_FILTER_POINT);
+}
+
+void World::LoadProcessorTextures() {
+    for(int i = 0; i < CASTERSPRITE_FRAME_COUNT; i++) {
+        Image casterFrames = {
+            (void*)castersprite_data[i],
+            16, 16, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        casterTexture[i] = LoadTextureFromImage(casterFrames);
+        SetTextureFilter(casterTexture[i], TEXTURE_FILTER_POINT);
+    }
+
+    for(int i = 0; i < SMELTERSPRITE_FRAME_COUNT; i++) {
+        Image smelterFrames = {
+            (void*)smeltersprite_data[i],
+            16, 16, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        smelterTexture[i] = LoadTextureFromImage(smelterFrames);
+        SetTextureFilter(smelterTexture[i], TEXTURE_FILTER_POINT);
+    }
+}
+
+void World::LoadIngotTextures() {
+    for(int i = 0; i < INGOTSPRITES_FRAME_COUNT; i++) {
+        Image ingotFrames = {
+            (void*)ingotsprites_data[i],
+            INGOTSPRITES_FRAME_WIDTH, INGOTSPRITES_FRAME_HEIGHT, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        ingotTextures[i] = LoadTextureFromImage(ingotFrames);
+        SetTextureFilter(ingotTextures[i], TEXTURE_FILTER_POINT);
+    }
+}
+
+void World::LoadMoltenIronTexture() {
+    Image moltenIronFrame = {
+        (void*)moltenironblob_data[0],
+        MOLTENIRONBLOB_FRAME_WIDTH,
+        MOLTENIRONBLOB_FRAME_HEIGHT,
+        1,
+        PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+    };
+
+    moltenIronBlobTexture = LoadTextureFromImage(moltenIronFrame);
+    SetTextureFilter(moltenIronBlobTexture, TEXTURE_FILTER_POINT);
+
 }

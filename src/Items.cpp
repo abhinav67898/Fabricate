@@ -72,3 +72,27 @@ void World::transferConveyorToStorage() {
         }
     }
 }
+
+
+void World::transferConveyorToProcessor() {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& source = machinesTiles[y][x];
+            if(isConveyor(x,y) && !isEmptyConveyor(x,y) && source.item.progress >= 1.0f) {
+                Vector2 dir = getDirectionVector(source.direction);
+                int nextX = x + (int)dir.x;
+                int nextY = y + (int)dir.y;
+
+                if(!isValidtile(nextX, nextY)) {
+                    continue;
+                }
+
+                MachineData& dest = machinesTiles[nextY][nextX];
+                if(insertIntoProcessor(dest, source.item.type)) {
+                    source.item.type = Items::NONE;
+                    source.item.progress = 0.0f;
+                } 
+            }
+        }
+    }
+}

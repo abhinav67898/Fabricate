@@ -27,6 +27,14 @@ void HandleMachineSelection(Machines& selectedMachine) {
     if(IsKeyPressed(KEY_THREE)) {
         selectedMachine = Machines::STORAGE;
     }
+    //Select Smelter
+    if(IsKeyPressed(KEY_FOUR)) {
+        selectedMachine = Machines::SMELTER;
+    }
+    // Select Caster
+    if(IsKeyPressed(KEY_FIVE)) {
+        selectedMachine = Machines::CASTER;
+    }
 }
 
 void HandleManualMining(Player& player, World& world, int mouseTileX, int mouseTileY) {
@@ -90,6 +98,7 @@ void HandleMachinePlacement(Player& player, World& world, int mouseTileX, int mo
     player.inventory.iron -= costToDeduct;
 
     MachineData& machine = world.machinesTiles[mouseTileY][mouseTileX];
+    machine = {};
     machine.type = selectedMachine;
     machine.direction = selectedDirection;
 }
@@ -107,6 +116,8 @@ void collectFromStorage(World& world, playerInventory& inventory, int mouseTileX
         storage.copper = 0;
         inventory.coal += storage.coal;
         storage.coal = 0;
+        inventory.ironIngots += storage.ironIngot;
+        storage.ironIngot = 0;
     }
 }
 
@@ -131,6 +142,9 @@ void HandleMachineRemoval(Player& player, World& world, int mouseTileX, int mous
                     case Items::IRON:
                         player.inventory.iron += 1;
                         break;
+                    case Items::IRON_INGOT:
+                        player.inventory.ironIngots +=1;
+                        break;
                     default:
                         break;
                 }
@@ -154,6 +168,13 @@ void HandleMachineRemoval(Player& player, World& world, int mouseTileX, int mous
                 player.inventory.iron += machine.storage.iron;
                 player.inventory.coal += machine.storage.coal;
                 player.inventory.copper += machine.storage.copper;
+                player.inventory.ironIngots += machine.storage.ironIngot;
+                break;
+            case Machines::CASTER:
+                player.inventory.ironIngots += machine.processor.output;
+                break;
+            case Machines::SMELTER:
+                player.inventory.iron += machine.processor.input;
                 break;
             default:
                 return;

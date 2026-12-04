@@ -21,11 +21,13 @@ int main() {
     Direction selectedDirection = Direction::RIGHT;
 
     player.LoadPlayerTexture();
-
     world.LoadConveyorTextures();
     world.LoadDrillTextures();
     world.LoadOresTextures();
     world.LoadStorageTextures();
+    world.LoadProcessorTextures();
+    world.LoadIngotTextures();
+    world.LoadMoltenIronTexture();
 
     world.Generate();
     while(WindowShouldClose() == false) {
@@ -43,9 +45,14 @@ int main() {
         world.UpdateConveyorAnimation(dt);
         world.UpdateItems(dt);
         world.UpdateDrillAnimation(dt);
+        world.UpdateProcessors(dt);
+
         world.TransferItems();
-        world.OutputDrillResources();
+        world.transferConveyorToProcessor();
         world.transferConveyorToStorage();
+
+        world.OutputDrillResources();
+        world.OutputProcessorResources();
 
         BeginDrawing();
             ClearBackground(GREEN);
@@ -79,21 +86,29 @@ int main() {
             DrawText(TextFormat("Iron: %d", player.inventory.iron), 10, 70, 20, WHITE);
             DrawText(TextFormat("Copper: %d", player.inventory.copper), 10, 100, 20, WHITE);
             DrawText(TextFormat("Coal: %d", player.inventory.coal), 10, 130, 20, WHITE);
+            DrawText(TextFormat("Iron Ingots: %d", player.inventory.ironIngots), 10, 160, 20, WHITE);
             world.drawStorageUI(mouseTileX, mouseTileY);
+            world.drawProcessorUI(mouseTileX, mouseTileY);
         EndDrawing();
     };
 
     UnloadTexture(player.playerTexture);
     for(int i = 0; i < 15; i ++) {
         UnloadTexture(world.conveyorTexture[i]);
+        UnloadTexture(world.casterTexture[i]);
     }
     for(int i = 0; i < 12; i ++) {
         UnloadTexture(world.drillTexture[i]);
+        UnloadTexture(world.smelterTexture[i]);
     };
     for(int i = 0; i < 3; i++) {
         UnloadTexture(world.oresTextures[i]);
     }
+    for(int i = 0; i < 2; i++) {
+        UnloadTexture(world.ingotTextures[i]);
+    }
     UnloadTexture(world.storageContainerTexture);
+    UnloadTexture(world.moltenIronBlobTexture);
     CloseWindow();
     return 0;
 }

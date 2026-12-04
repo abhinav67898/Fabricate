@@ -70,6 +70,8 @@ bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventor
         case Machines::DRILL:
             return(inventory.iron >= getMachineCost(machine) && tiles[y][x] != Terrain::GRASS);
         case Machines::CONVEYOR:
+        case Machines::SMELTER:
+        case Machines::CASTER:
         case Machines::STORAGE:
             return(inventory.iron >= getMachineCost(machine));
         default:
@@ -100,6 +102,10 @@ const char* World::getMachineName(Machines machine) {
             return "DRILL";
         case Machines::STORAGE:
             return "STORAGE";
+        case Machines::SMELTER:
+            return "SMELTER";
+        case Machines::CASTER:
+            return "CASTER";
         default:
             return "NONE";
     }

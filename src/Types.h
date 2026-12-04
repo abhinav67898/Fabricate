@@ -4,6 +4,7 @@ struct playerInventory {
     int iron = 0;
     int copper = 0;
     int coal = 0;
+    int ironIngots = 0;
 };
 
 enum class Terrain {
@@ -18,7 +19,17 @@ enum class Machines {
     NONE,
     DRILL,
     CONVEYOR,
-    STORAGE
+    STORAGE,
+    SMELTER,
+    CASTER
+};
+
+struct ProcessorData {
+    int input = 0;
+    int capacityInput = 100;
+    
+    int output = 0;
+    int capacityOutput = 100;
 };
 
 enum class Direction {
@@ -32,7 +43,9 @@ enum class Items {
     NONE,
     IRON,
     COPPER,
-    COAL
+    COAL,
+    MOLTEN_IRON,
+    IRON_INGOT
 };
 
 struct ItemData {
@@ -44,6 +57,7 @@ struct StorageData {
     int copper = 0;
     int iron = 0;
     int coal = 0;
+    int ironIngot = 0;
     int capacity = 100;
 };
 
@@ -55,4 +69,5 @@ struct MachineData {
 
     ItemData item;
     StorageData storage;
+    ProcessorData processor;
 };

@@ -68,6 +68,26 @@ void World::DrawMachines() {
                 float scale = (float)tileSize/storageContainerTexture.width;
                 DrawTextureEx(storageContainerTexture, positionStorage, 0.0f, scale, WHITE);
             }
+
+            if(machine.type == Machines::CASTER) {
+                Vector2 positionCaster =  {
+                    (float)(x*tileSize),
+                    (float)(y*tileSize)
+                };
+                int frame = (int)Clamp((machine.timer/2.0f) * 15,0.0f, 14.0f);
+                float scale = (float)tileSize/casterTexture[frame].width;
+                DrawTextureEx(casterTexture[frame], positionCaster, 0.0f, scale, WHITE);
+            }
+
+            if(machine.type == Machines::SMELTER) {
+                Vector2 positionSmelter =  {
+                    (float)(x*tileSize),
+                    (float)(y*tileSize)
+                };
+                int frame = (int)Clamp((machine.timer/3.0f) * 11,0.0f, 10.0f);
+                float scale = (float)tileSize/smelterTexture[frame].width;
+                DrawTextureEx(smelterTexture[frame], positionSmelter, 0.0f, scale, WHITE);
+            }
         }
     }
 };
@@ -108,11 +128,23 @@ void World::DrawMachinePreview(int x, int y, Machines selectedMachine, Direction
             DrawTextureEx(storageContainerTexture, positionStorage, 0.0f, scaleStorage, tint);
             break;
         }
+        case Machines::CASTER: {
+            Vector2 positionCaster = {(float)(x*tileSize), (float)(y*tileSize)};
+            float scaleCaster = (float)tileSize/casterTexture[0].width;
+            DrawTextureEx(casterTexture[0], positionCaster, 0.0f, scaleCaster, tint);
+            break;
+        }
+        case Machines::SMELTER: {
+            Vector2 positionSmelter = {(float)(x*tileSize), (float)(y*tileSize)};
+            float scaleSmelter = (float)tileSize/smelterTexture[0].width;
+            DrawTextureEx(smelterTexture[0], positionSmelter, 0.0f, scaleSmelter, tint);
+            break;
+        }
         default: {
             break;
         }
     }
-    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL) {
+    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL || selectedMachine == Machines::CASTER || selectedMachine == Machines::SMELTER) {
         DrawDirectionIndicator(x, y, selectedDirection);
     }
 }
@@ -184,28 +216,13 @@ void World::drawItems() {
                 if(machine.item.type == Items::COAL) {
                     DrawTextureEx(oresTextures[2], positionOres, 0.0f, 1.0f, WHITE);
                 }
+                if(machine.item.type == Items::IRON_INGOT) {
+                    DrawTextureEx(ingotTextures[0], positionOres, 0.0f, 2.0f, WHITE);
+                }
+                if(machine.item.type == Items::MOLTEN_IRON) {
+                    DrawTextureEx(moltenIronBlobTexture, positionOres, 0.0f, 2.0f, WHITE);
+                }
             }
         }
     }
-}
-
-void World::drawStorageUI(int mouseTileX, int mouseTileY) {
-    if(!isValidtile(mouseTileX, mouseTileY)) {
-        return;
-    }
-
-    MachineData& machine = machinesTiles[mouseTileY][mouseTileX];
-
-    if(machine.type != Machines::STORAGE) {
-        return;
-    }
-
-    StorageData& storage = machine.storage;
-    
-    DrawRectangle(10, 160, 220, 160, DARKGRAY);
-    DrawText("Basic Storage", 15, 165, 20, WHITE);
-    DrawText(TextFormat("Iron: %i", storage.iron), 15, 185, 20, WHITE);
-    DrawText(TextFormat("Copper: %i", storage.copper), 15, 205, 20, WHITE);
-    DrawText(TextFormat("Coal: %i", storage.coal), 15, 225, 20, WHITE);
-    DrawText(TextFormat("Capacity: %i / %i", getStorageCount(storage), storage.capacity), 15, 245, 20, WHITE);
 }

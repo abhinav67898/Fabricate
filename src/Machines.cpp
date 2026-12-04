@@ -44,15 +44,11 @@ void World::OutputDrillResources() {
                 int nextX = x + (int)dir.x;
                 int nextY = y + (int)dir.y;
 
-                if(!isValidtile(nextX, nextY)) {
+                if(!isEmptyConveyor(nextX, nextY)) {
                     continue;
                 }
 
                 MachineData& destination = machinesTiles[nextY][nextX];
-
-                if(!isConveyor(nextX, nextY)) {
-                    continue;
-                }
                 
                 if(destination.item.type == Items::NONE) {
                     switch(tiles[y][x]) {
@@ -76,8 +72,51 @@ void World::OutputDrillResources() {
     }
 }
 
+void World::OutputProcessorResources() {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& source = machinesTiles[y][x];
+            if((source.type == Machines::SMELTER || source.type == Machines::CASTER) && source.processor.output > 0 ) {
+                Vector2 dir = getDirectionVector(source.direction);
+                int nextX = x + (int)dir.x;
+                int nextY = y + (int)dir.y;
+                
+                if(!isEmptyConveyor(nextX, nextY)) {
+                    continue;
+                }
+
+                MachineData& dest = machinesTiles[nextY][nextX];
+                Items outputItem = source.type == Machines::SMELTER ? Items:: MOLTEN_IRON : Items::IRON_INGOT;
+                dest.item.type = outputItem;
+                dest.item.progress = 0.0f;
+                source.processor.output--;
+            }
+        }
+    }
+}
+
+void World::UpdateProcessors(float dt) {
+    for(int y = 0; y < height; y++) {
+        for(int x = 0; x < width; x++) {
+            MachineData& machine = machinesTiles[y][x];
+            if(machine.type != Machines::SMELTER && machine.type != Machines::CASTER) {
+                continue;
+            }
+            float processingTime = machine.type == Machines::SMELTER ? 3.0f : 2.0f;
+            if(machine.processor.input > 0 && machine.processor.output < machine.processor.capacityOutput) {
+                machine.timer += dt;
+                if(machine.timer >= processingTime) {
+                    machine.processor.input--;
+                    machine.processor.output++;
+                    machine.timer = 0.0f;
+                }
+            }
+        }
+    }
+}
+
 int World::getStorageCount(const StorageData& storage) {
-    return(storage.coal + storage.iron + storage.copper);
+    return(storage.coal + storage.iron + storage.copper + storage.ironIngot);
 }
 
 bool World::isStorageFull(const StorageData& storage) {
@@ -98,9 +137,27 @@ bool World::insertIntoStorage(StorageData& storage, Items item) {
         case Items::IRON:
             storage.iron++;
             break;
+        case Items::IRON_INGOT:
+            storage.ironIngot++;
+            break;
         default:
             return false;
     }
+    return true;
+}
+
+bool World::insertIntoProcessor(MachineData& machine, Items Item) {
+    if(machine.processor.input >= machine.processor.capacityInput) {
+        return false;
+    }
+
+    bool validInput = (machine.type == Machines::SMELTER && Item == Items::IRON) || (machine.type == Machines::CASTER && Item == Items::MOLTEN_IRON);
+    
+    if(!validInput) {
+        return false;
+    }
+
+    machine.processor.input++;
     return true;
 }
 
@@ -112,6 +169,10 @@ int World::getMachineCost(Machines machine) {
             return 1;
         case Machines::STORAGE:
             return 10;
+        case Machines::SMELTER:
+            return 20;
+        case Machines::CASTER:
+            return 15;
         default:
             return 0;
     }
