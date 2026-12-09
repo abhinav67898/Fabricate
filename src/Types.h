@@ -21,15 +21,12 @@ enum class Machines {
     CONVEYOR,
     STORAGE,
     SMELTER,
-    CASTER
-};
-
-struct ProcessorData {
-    int input = 0;
-    int capacityInput = 100;
-    
-    int output = 0;
-    int capacityOutput = 100;
+    CASTER,
+    ROLLING_MILL,
+    STAMPING_PRESS,
+    LATHE,
+    GEAR_HOBBER,
+    ASSEMBLER
 };
 
 enum class Direction {
@@ -45,7 +42,34 @@ enum class Items {
     COPPER,
     COAL,
     MOLTEN_IRON,
-    IRON_INGOT
+    IRON_INGOT,
+    IRON_PLATE,
+    IRON_DISK,
+    IRON_SHAFT,
+    GEAR_WHEEL,
+    MECHANICAL_UNIT
+};
+
+struct ResourceSlot {
+    Items type = Items::NONE;
+    int amount = 0;
+    int capacity = 100;
+};
+
+struct ProcessorData {
+    ResourceSlot inputs[2];
+    ResourceSlot output;
+};
+
+struct RecipeIngredient {
+    Items type = Items::NONE;
+    int amount = 0;
+};
+
+struct Recipe {
+    RecipeIngredient inputs[2];
+    RecipeIngredient output;
+    float processingTime = 0.0f;
 };
 
 struct ItemData {

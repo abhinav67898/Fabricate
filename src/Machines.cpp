@@ -1,7 +1,7 @@
 #include <raylib.h>
 #include "Types.h"
 #include "World.h"
-
+ 
 void World::UpdateMachines(float dt) {
     for(int y = 0; y < height; y++) {
         for(int x = 0; x < width; x++) {
