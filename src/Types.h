@@ -1,11 +1,5 @@
 #pragma once
 
-struct playerInventory {
-    int iron = 0;
-    int copper = 0;
-    int coal = 0;
-    int ironIngots = 0;
-};
 
 enum class Terrain {
     GRASS, 
@@ -26,7 +20,8 @@ enum class Machines {
     STAMPING_PRESS,
     LATHE,
     GEAR_HOBBER,
-    ASSEMBLER
+    ASSEMBLER,
+    COUNT
 };
 
 enum class Direction {
@@ -47,7 +42,12 @@ enum class Items {
     IRON_DISK,
     IRON_SHAFT,
     GEAR_WHEEL,
-    MECHANICAL_UNIT
+    MECHANICAL_UNIT,
+    COUNT
+};
+
+struct playerInventory {
+    int quantities[static_cast<int>(Items::COUNT)] = {};
 };
 
 struct ResourceSlot {
@@ -78,10 +78,7 @@ struct ItemData {
 };
 
 struct StorageData {
-    int copper = 0;
-    int iron = 0;
-    int coal = 0;
-    int ironIngot = 0;
+    int quantities[static_cast<int>(Items::COUNT)] = {};
     int capacity = 100;
 };
 

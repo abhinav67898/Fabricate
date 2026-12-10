@@ -60,7 +60,7 @@ int main() {
             BeginMode2D(camera);
                 world.Draw();
                 world.DrawMachines();
-                world.drawItems();
+                world.DrawItems();
                 player.Draw();
                 world.DrawMachinePreview(mouseTileX, mouseTileY, selectedMachine, selectedDirection, player.inventory);
                 if(world.isValidtile(mouseTileX, mouseTileY)) {

@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "Types.h"
 #include "World.h"
+#include "Recipes/Recipes.h"
  
 void World::UpdateMachines(float dt) {
     for(int y = 0; y < height; y++) {
@@ -76,7 +77,7 @@ void World::OutputProcessorResources() {
     for(int y = 0; y < height; y++) {
         for(int x = 0; x < width; x++) {
             MachineData& source = machinesTiles[y][x];
-            if((source.type == Machines::SMELTER || source.type == Machines::CASTER) && source.processor.output > 0 ) {
+            if((isProcessor(source.type)) && source.processor.output.amount > 0 ) {
                 Vector2 dir = getDirectionVector(source.direction);
                 int nextX = x + (int)dir.x;
                 int nextY = y + (int)dir.y;
@@ -86,10 +87,10 @@ void World::OutputProcessorResources() {
                 }
 
                 MachineData& dest = machinesTiles[nextY][nextX];
-                Items outputItem = source.type == Machines::SMELTER ? Items:: MOLTEN_IRON : Items::IRON_INGOT;
+                Items outputItem = source.processor.output.type;
                 dest.item.type = outputItem;
                 dest.item.progress = 0.0f;
-                source.processor.output--;
+                source.processor.output.amount--;
             }
         }
     }
@@ -99,24 +100,46 @@ void World::UpdateProcessors(float dt) {
     for(int y = 0; y < height; y++) {
         for(int x = 0; x < width; x++) {
             MachineData& machine = machinesTiles[y][x];
-            if(machine.type != Machines::SMELTER && machine.type != Machines::CASTER) {
+            
+            if(!isProcessor(machine.type)) {
                 continue;
             }
-            float processingTime = machine.type == Machines::SMELTER ? 3.0f : 2.0f;
-            if(machine.processor.input > 0 && machine.processor.output < machine.processor.capacityOutput) {
-                machine.timer += dt;
-                if(machine.timer >= processingTime) {
-                    machine.processor.input--;
-                    machine.processor.output++;
-                    machine.timer = 0.0f;
+
+            Recipe recipe = getRecipe(machine.type);
+
+            bool hasIngredients = true;
+
+
+            for(int i = 0; i < 2; i++) {
+                if(!(machine.processor.inputs[i].amount >= recipe.inputs[i].amount && machine.processor.output.amount + recipe.output.amount <= machine.processor.output.capacity)) {
+                    hasIngredients = false;
+                    break;
                 }
+            }
+
+            if(!hasIngredients) {
+                continue;
+            }
+            
+            machine.timer +=dt;
+            
+            if(machine.timer >= recipe.processingTime) {
+                for(int j = 0; j < 2; j++) {
+                        machine.processor.inputs[j].amount-= recipe.inputs[j].amount;
+                }
+                machine.processor.output.amount+=recipe.output.amount;
+                machine.timer = 0.0f;
             }
         }
     }
 }
 
 int World::getStorageCount(const StorageData& storage) {
-    return(storage.coal + storage.iron + storage.copper + storage.ironIngot);
+    int total = 0;
+    for(int i = 0; i < static_cast<int>(Items::COUNT); i++) {
+        total += storage.quantities[i];
+    }
+    return(total);
 }
 
 bool World::isStorageFull(const StorageData& storage) {
@@ -124,41 +147,31 @@ bool World::isStorageFull(const StorageData& storage) {
 }
 
 bool World::insertIntoStorage(StorageData& storage, Items item) {
-    if(isStorageFull(storage) || item == Items::NONE) {
+    if(isStorageFull(storage) || item == Items::NONE || item == Items::COUNT) {
         return false;
     }
-    switch(item) {
-        case Items::COAL:
-            storage.coal++;
-            break;
-        case Items::COPPER:
-            storage.copper++;
-            break;
-        case Items::IRON:
-            storage.iron++;
-            break;
-        case Items::IRON_INGOT:
-            storage.ironIngot++;
-            break;
-        default:
-            return false;
-    }
+    int itemIndex = static_cast<int>(item);
+    storage.quantities[itemIndex]++;
     return true;
 }
 
 bool World::insertIntoProcessor(MachineData& machine, Items Item) {
-    if(machine.processor.input >= machine.processor.capacityInput) {
+    if(!isProcessor(machine.type) || Item == Items::NONE) {
         return false;
     }
-
-    bool validInput = (machine.type == Machines::SMELTER && Item == Items::IRON) || (machine.type == Machines::CASTER && Item == Items::MOLTEN_IRON);
     
-    if(!validInput) {
-        return false;
-    }
+    // bool validInput = (machine.type == Machines::SMELTER && Item == Items::IRON) || (machine.type == Machines::CASTER && Item == Items::MOLTEN_IRON);
 
-    machine.processor.input++;
-    return true;
+    for(int i = 0; i < 2; i++) {
+        if(Item == machine.processor.inputs[i].type ) {
+            if(machine.processor.inputs[i].amount >= machine.processor.inputs[i].capacity) {
+                return false;
+            }
+            machine.processor.inputs[i].amount++;
+            return true;
+        }
+    }
+    return false;
 }
 
 int World::getMachineCost(Machines machine) {
@@ -173,7 +186,28 @@ int World::getMachineCost(Machines machine) {
             return 20;
         case Machines::CASTER:
             return 15;
+        case Machines::ROLLING_MILL:
+            return 25;
+        case Machines::STAMPING_PRESS:
+            return 20;
+        case Machines::LATHE:
+            return 25;
+        case Machines::GEAR_HOBBER:
+            return 30;
+        case Machines::ASSEMBLER:
+            return 40;
         default:
             return 0;
     }
+}
+
+void World::initializeProcessor(MachineData& machine) {
+    if(!isProcessor(machine.type)) {
+        return;
+    }
+    Recipe recipe = getRecipe(machine.type);
+    for(int i = 0; i < 2; i++) {
+        machine.processor.inputs[i].type = recipe.inputs[i].type;
+    }
+    machine.processor.output.type = recipe.output.type;
 }

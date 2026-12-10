@@ -2,6 +2,7 @@
 
 #include <raylib.h>
 #include "Types.h"
+#include "Recipes/Recipes.h"
 
 class World {
     public: 
@@ -24,16 +25,19 @@ class World {
         Texture2D oresTextures[3];
         Texture2D ingotTextures[2];
         Texture2D moltenIronBlobTexture;
+        Texture2D itemTextures[static_cast<int>(Items::COUNT)] = {};
 
         Texture2D storageContainerTexture;
         Texture2D smelterTexture[11];
         Texture2D casterTexture[15];
+        Texture2D stampingPressTexture[4];
+        Texture2D staticMachineTextures[static_cast<int>(Items::COUNT)] = {};
 
 
         void Generate(); //World generation
         void Draw(); //Terrain Draw
         void DrawMachines(); //Machine Drawing
-        void drawItems(); //Draw Items
+        void DrawItems(); //Draw Items
         void drawStorageUI(int mouseTileX, int mouseTileY);
         void DrawMachinePreview(int mouseTileX, int mouseTileY, Machines selectedMachine, Direction selectedDirection, const playerInventory& inventory);
 
@@ -45,10 +49,15 @@ class World {
         void LoadProcessorTextures();
         void LoadIngotTextures();
         void LoadMoltenIronTexture();
+        void LoadItemTextures(Items item, void* data, int width, int height);
+        void LoadManufacturingTextures();
+        void LoadStaticMachineTextures(Machines machine, void* data, int width, int height);
+        void LoadManufacturingMachineTextures();
 
         //UI Functions
         void DrawMachineInfo(Machines selectedMachine, const playerInventory& inventory);
         void drawProcessorUI(int x, int y);
+        void DrawInventoryUI(const playerInventory& inventory);
 
         //Machine Updates
         void UpdateMachines(float dt);
@@ -73,6 +82,7 @@ class World {
         bool isStorageContainer(int x, int y);
         bool isEmptyTile(int x, int y);
         bool canPlaceMachine(int x, int y, Machines machine, const playerInventory& inventory);
+        bool isProcessor(Machines type);
         
         //Helper Functions
         Vector2 getDirectionVector(Direction Direction);
@@ -81,4 +91,7 @@ class World {
         const char* getMachineName(Machines machine);
         bool insertIntoStorage(StorageData& storage, Items item);
         bool insertIntoProcessor(MachineData& machine, Items Item);
+
+        //Initialization
+        void initializeProcessor(MachineData& machine);
 };

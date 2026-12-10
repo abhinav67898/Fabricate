@@ -2,6 +2,7 @@
 #include "Config/Config.h"
 #include "World.h"
 #include "Types.h"
+#include "Recipes/Recipes.h"
 
 //World Generation Function
 void World::Generate() {
@@ -56,6 +57,11 @@ bool World::isEmptyTile(int x, int y) {
     return(isValidtile(x,y) && machinesTiles[y][x].type == Machines::NONE);
 }
 
+bool World::isProcessor(Machines type) {
+    Recipe recipe = getRecipe(type);
+    return (recipe.output.type != Items::NONE);
+}
+
 bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventory& inventory) {
     if(!isValidtile(x,y)) {
         return false;
@@ -68,12 +74,17 @@ bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventor
     }
     switch(machine) {
         case Machines::DRILL:
-            return(inventory.iron >= getMachineCost(machine) && tiles[y][x] != Terrain::GRASS);
+            return(inventory.quantities[static_cast<int>(Items::IRON)] >= getMachineCost(machine) && tiles[y][x] != Terrain::GRASS);
         case Machines::CONVEYOR:
         case Machines::SMELTER:
         case Machines::CASTER:
         case Machines::STORAGE:
-            return(inventory.iron >= getMachineCost(machine));
+        case Machines::ROLLING_MILL:
+        case Machines::STAMPING_PRESS:
+        case Machines::LATHE:
+        case Machines::GEAR_HOBBER:
+        case Machines::ASSEMBLER:
+            return(inventory.quantities[static_cast<int>(Items::IRON)] >= getMachineCost(machine));
         default:
             return false;
     }
@@ -106,6 +117,16 @@ const char* World::getMachineName(Machines machine) {
             return "SMELTER";
         case Machines::CASTER:
             return "CASTER";
+        case Machines::ROLLING_MILL:
+            return "ROLLING MILL";
+        case Machines::STAMPING_PRESS:
+            return "STAMPING PRESS";
+        case Machines::LATHE:
+            return "LATHE";
+        case Machines::GEAR_HOBBER:
+            return "GEAR HOBBER";
+        case Machines::ASSEMBLER:
+            return "ASSEMBLER";
         default:
             return "NONE";
     }

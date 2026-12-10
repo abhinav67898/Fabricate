@@ -88,6 +88,29 @@ void World::DrawMachines() {
                 float scale = (float)tileSize/smelterTexture[frame].width;
                 DrawTextureEx(smelterTexture[frame], positionSmelter, 0.0f, scale, WHITE);
             }
+
+            if(machine.type == Machines::STAMPING_PRESS) {
+                Vector2 positionStampingPress =  {
+                    (float)(x*tileSize),
+                    (float)(y*tileSize)
+                };
+                int frame = (int)Clamp((machine.timer/2.0f) * 4, 0.0f, 3.0f);
+                float scale = (float)tileSize/stampingPressTexture[frame].width;
+                DrawTextureEx(stampingPressTexture[frame], positionStampingPress, 0.0f, scale, WHITE);
+            }
+
+            int machineIndex = static_cast<int>(machine.type);
+            if(machineIndex > 0 && machineIndex < static_cast<int>(Machines::COUNT)) {
+                Vector2 positionStaticMachine =  {
+                    (float)(x*tileSize),
+                    (float)(y*tileSize)
+                };
+                Texture2D texture = staticMachineTextures[machineIndex];
+                if(texture.id > 0 && texture.width > 0) {
+                    float scale = (float)tileSize/texture.width;
+                    DrawTextureEx(texture, positionStaticMachine, 0.0f, scale, WHITE);
+                }
+            }
         }
     }
 };
@@ -130,21 +153,36 @@ void World::DrawMachinePreview(int x, int y, Machines selectedMachine, Direction
         }
         case Machines::CASTER: {
             Vector2 positionCaster = {(float)(x*tileSize), (float)(y*tileSize)};
-            float scaleCaster = (float)tileSize/casterTexture[0].width;
-            DrawTextureEx(casterTexture[0], positionCaster, 0.0f, scaleCaster, tint);
+            float scale = (float)tileSize/casterTexture[0].width;
+            DrawTextureEx(casterTexture[0], positionCaster, 0.0f, scale, tint);
             break;
         }
         case Machines::SMELTER: {
             Vector2 positionSmelter = {(float)(x*tileSize), (float)(y*tileSize)};
-            float scaleSmelter = (float)tileSize/smelterTexture[0].width;
-            DrawTextureEx(smelterTexture[0], positionSmelter, 0.0f, scaleSmelter, tint);
+            float scale = (float)tileSize/smelterTexture[0].width;
+            DrawTextureEx(smelterTexture[0], positionSmelter, 0.0f, scale, tint);
+            break;
+        }
+        case Machines::STAMPING_PRESS: {
+            Vector2 position = {(float)(x*tileSize), (float)(y*tileSize)};
+            float scale = (float)tileSize/stampingPressTexture[0].width;
+            DrawTextureEx(stampingPressTexture[0], position, 0.0f, scale, tint);
             break;
         }
         default: {
+            int machineIndex = static_cast<int>(selectedMachine);
+            if(machineIndex > 0 && machineIndex < static_cast<int>(Machines::COUNT)) {
+                Texture2D texture = staticMachineTextures[machineIndex];
+                if(texture.id > 0 && texture.width > 0) {
+                    Vector2 position = {(float)(x*tileSize), (float)(y*tileSize)};
+                    float scale = (float)tileSize/staticMachineTextures[machineIndex].width;
+                    DrawTextureEx(staticMachineTextures[machineIndex], position, 0.0f, scale, tint);
+                }
+            }
             break;
         }
     }
-    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL || selectedMachine == Machines::CASTER || selectedMachine == Machines::SMELTER) {
+    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL || isProcessor(selectedMachine)) {
         DrawDirectionIndicator(x, y, selectedDirection);
     }
 }
@@ -180,7 +218,7 @@ void World::DrawDirectionIndicator(int x, int y, Direction direction) {
 }
 
 
-void World::drawItems() {
+void World::DrawItems() {
     for(int y = 0; y < height; y++) {
         for(int x = 0; x < width; x++) {
             MachineData& machine = machinesTiles[y][x];
@@ -202,25 +240,18 @@ void World::drawItems() {
                     center, Vector2Scale(dir, tileSize / 2.0f)
                 );
 
-                Vector2 positionOres = Vector2Lerp(start, end, machine.item.progress);
+                Vector2 itemPosition = Vector2Lerp(start, end, machine.item.progress);
 
-                positionOres.x -= 8.0f;
-                positionOres.y -= 8.0f;
+                itemPosition.x -= 8.0f;
+                itemPosition.y -= 8.0f;
 
-                if(machine.item.type == Items::IRON) {
-                    DrawTextureEx(oresTextures[0], positionOres, 0.0f, 1.0f, WHITE);
-                }
-                if(machine.item.type == Items::COPPER) {
-                    DrawTextureEx(oresTextures[1], positionOres, 0.0f, 1.0f, WHITE);
-                }
-                if(machine.item.type == Items::COAL) {
-                    DrawTextureEx(oresTextures[2], positionOres, 0.0f, 1.0f, WHITE);
-                }
-                if(machine.item.type == Items::IRON_INGOT) {
-                    DrawTextureEx(ingotTextures[0], positionOres, 0.0f, 2.0f, WHITE);
-                }
-                if(machine.item.type == Items::MOLTEN_IRON) {
-                    DrawTextureEx(moltenIronBlobTexture, positionOres, 0.0f, 2.0f, WHITE);
+                int itemIndex = static_cast<int>(machine.item.type);
+                if(itemIndex > 0 && itemIndex < static_cast<int>(Items::COUNT)) {
+                    Texture2D texture = itemTextures[itemIndex];
+                    if(texture.id > 0 && texture.width > 0) {
+                        float scale = 16.0f / texture.width;
+                        DrawTextureEx(texture, itemPosition, 0.0f, scale, WHITE);
+                    }
                 }
             }
         }

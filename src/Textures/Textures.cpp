@@ -11,6 +11,16 @@
 #include "../../assets/Sprites/SmelterSprite.c"
 #include "../../assets/Sprites/IngotSprites.c"
 #include "../../assets/Sprites/moltenIronBlobSprite.c"
+#include "../../assets/Sprites/ironPlateSprite.c"
+#include "../../assets/Sprites/ironDiskSprite.c"
+#include "../../assets/Sprites/ironShaftSprite.c"
+#include "../../assets/Sprites/gearWheelSprite.c"
+#include "../../assets/Sprites/mechanichalUnitSprite.c"
+#include "../../assets/Sprites/rollingMillSprite.c"
+#include "../../assets/Sprites/stampingPressSprite.c"
+#include "../../assets/Sprites/latheSprite.c"
+#include "../../assets/Sprites/gearHobberSprite.c"
+#include "../../assets/Sprites/assemblerSprite.c"
 
 void Player::LoadPlayerTexture() {
     Image playerImage = {(void*)charactersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
@@ -44,15 +54,23 @@ void World::LoadDrillTextures() {
 }
 
 void World::LoadOresTextures() {
+    Items oreTypes[3] = {
+        Items::IRON,
+        Items::COPPER,
+        Items::COAL
+    };
+
     for(int i = 0; i < 3; i++) {
+        int itemIndex = static_cast<int>(oreTypes[i]);
         Image frameOres = {
             (void*)oresSprites_data[i],
             16, 16, 1,
             PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
         };
 
-        oresTextures[i] = LoadTextureFromImage(frameOres);
-        SetTextureFilter(oresTextures[i], TEXTURE_FILTER_POINT);
+        itemTextures[itemIndex] = LoadTextureFromImage(frameOres);
+        SetTextureFilter(itemTextures[itemIndex], TEXTURE_FILTER_POINT);
+        oresTextures[i] = itemTextures[itemIndex];
     }
 };
 
@@ -84,6 +102,17 @@ void World::LoadProcessorTextures() {
         smelterTexture[i] = LoadTextureFromImage(smelterFrames);
         SetTextureFilter(smelterTexture[i], TEXTURE_FILTER_POINT);
     }
+
+    for(int i = 0; i < STAMPINGPRESSSPRITE_FRAME_COUNT; i++) {
+        Image stampingPressFrames = {
+            (void*)stampingpresssprite_data[i],
+            16, 16, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        stampingPressTexture[i] = LoadTextureFromImage(stampingPressFrames);
+        SetTextureFilter(stampingPressTexture[i], TEXTURE_FILTER_POINT);
+    }
 }
 
 void World::LoadIngotTextures() {
@@ -97,9 +126,11 @@ void World::LoadIngotTextures() {
         ingotTextures[i] = LoadTextureFromImage(ingotFrames);
         SetTextureFilter(ingotTextures[i], TEXTURE_FILTER_POINT);
     }
+    itemTextures[static_cast<int>(Items::IRON_INGOT)] = ingotTextures[0];
 }
 
 void World::LoadMoltenIronTexture() {
+    int itemIndex = static_cast<int>(Items::MOLTEN_IRON);
     Image moltenIronFrame = {
         (void*)moltenironblob_data[0],
         MOLTENIRONBLOB_FRAME_WIDTH,
@@ -108,7 +139,49 @@ void World::LoadMoltenIronTexture() {
         PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
     };
 
-    moltenIronBlobTexture = LoadTextureFromImage(moltenIronFrame);
-    SetTextureFilter(moltenIronBlobTexture, TEXTURE_FILTER_POINT);
+    itemTextures[itemIndex] = LoadTextureFromImage(moltenIronFrame);
+    SetTextureFilter(itemTextures[itemIndex], TEXTURE_FILTER_POINT);
+    moltenIronBlobTexture = itemTextures[itemIndex];
+}
+
+void World::LoadItemTextures(Items item, void* data, int width, int height) {
+    int itemIndex = static_cast<int>(item);
+    Image itemFrame = {
+        data, 
+        width,
+        height,
+        1,
+        PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+    };
+
+    itemTextures[itemIndex] = LoadTextureFromImage(itemFrame);
+    SetTextureFilter(itemTextures[itemIndex], TEXTURE_FILTER_POINT);
+}
+
+void World::LoadManufacturingTextures() {
+    LoadItemTextures(Items::IRON_PLATE, (void*)ironplatesprite_data[0], IRONPLATESPRITE_FRAME_WIDTH, IRONPLATESPRITE_FRAME_HEIGHT);
+    LoadItemTextures(Items::IRON_DISK, (void*)irondisksprite_data[0], IRONDISKSPRITE_FRAME_WIDTH, IRONDISKSPRITE_FRAME_HEIGHT);
+    LoadItemTextures(Items::IRON_SHAFT, (void*)ironshaftsprite_data[0], IRONSHAFTSPRITE_FRAME_WIDTH, IRONSHAFTSPRITE_FRAME_HEIGHT);
+    LoadItemTextures(Items::GEAR_WHEEL, (void*)gearwheelsprite_data[0], GEARWHEELSPRITE_FRAME_WIDTH, GEARWHEELSPRITE_FRAME_HEIGHT);
+    LoadItemTextures(Items::MECHANICAL_UNIT, (void*)mechanichalunitsprite_data[0], MECHANICHALUNITSPRITE_FRAME_WIDTH, MECHANICHALUNITSPRITE_FRAME_HEIGHT);
+}
+
+void World::LoadStaticMachineTextures(Machines machine, void* data, int width, int height) {
+    int machineIndex = static_cast<int>(machine); 
+    if(machineIndex > 0 && machineIndex < static_cast<int>(Machines::COUNT)) {
+        Image machineFrame = {
+            data, width, height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        staticMachineTextures[machineIndex] = LoadTextureFromImage(machineFrame);
+        SetTextureFilter(staticMachineTextures[machineIndex], TEXTURE_FILTER_POINT);
+    }
+}
+
+void World::LoadManufacturingMachineTextures() {
+    LoadStaticMachineTextures(Machines::ROLLING_MILL, (void*)rollingmillsprite_data[0], ROLLINGMILLSPRITE_FRAME_WIDTH, ROLLINGMILLSPRITE_FRAME_HEIGHT);
+    LoadStaticMachineTextures(Machines::LATHE, (void*)lathesprite_data[0], LATHESPRITE_FRAME_WIDTH, LATHESPRITE_FRAME_HEIGHT);
+    LoadStaticMachineTextures(Machines::GEAR_HOBBER, (void*)gearhobbersprite_data[0], GEARHOBBERSPRITE_FRAME_WIDTH, GEARHOBBERSPRITE_FRAME_HEIGHT);
+    LoadStaticMachineTextures(Machines::ASSEMBLER, (void*)assemblersprite_data[0], ASSEMBLERSPRITE_FRAME_WIDTH, ASSEMBLERSPRITE_FRAME_HEIGHT);
 
 }
