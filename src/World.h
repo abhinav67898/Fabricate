@@ -91,6 +91,7 @@ class World {
         const char* getMachineName(Machines machine);
         bool insertIntoStorage(StorageData& storage, Items item);
         bool insertIntoProcessor(MachineData& machine, Items Item);
+        const char* getItemName(Items item);
 
         //Initialization
         void initializeProcessor(MachineData& machine);

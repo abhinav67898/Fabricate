@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "../Types.h"
 #include "../World.h"
+#include "UITheme.h"
 
 void World::DrawInventoryUI(const playerInventory& inventory) {
     int columns = 10;
@@ -10,21 +11,13 @@ void World::DrawInventoryUI(const playerInventory& inventory) {
     int slotGap = 4;
     int innerPanelPadding = 6;
     int itemSpriteSize = 24;
-    int borderThickness = 1;
 
     int panelWidth = columns * slotSize + (columns - 1) * slotGap + innerPanelPadding*2;
     int panelHeight = rows * slotSize + (rows - 1) * slotGap + innerPanelPadding*2;
     int panelX = GetScreenWidth()/2 - panelWidth/2;
     int panelY = GetScreenHeight() - panelHeight - padding;
 
-    Color panelColor = {28, 32, 37, 255};
-    Color slotBackground = {42, 48, 56, 255};
-    Color slotBorder = {65, 74, 85, 255};
-    Color textColor = {228, 231, 235, 255};
-    Color hoveredBackground = {57 , 67, 79, 255};
-    Color hoveredBorder = {230, 162, 60, 255};
-
-    DrawRectangle(panelX, panelY, panelWidth, panelHeight, panelColor);
+    DrawRectangle(panelX, panelY, panelWidth, panelHeight, UITheme::PANEL_BACKGROUND);
     Vector2 mousePosition = GetMousePosition();
 
     for(int i = 0; i < rows; i++) {
@@ -35,8 +28,8 @@ void World::DrawInventoryUI(const playerInventory& inventory) {
             Rectangle slotRec = {(float)slotX, (float)slotY, (float)slotSize, (float)slotSize};
             bool isHovered = CheckCollisionPointRec(mousePosition, slotRec);
             
-            DrawRectangle(slotX, slotY, slotSize, slotSize, isHovered ? hoveredBackground : slotBackground);
-            DrawRectangleLines(slotX, slotY, slotSize, slotSize, isHovered ? hoveredBorder : slotBorder);
+            DrawRectangle(slotX, slotY, slotSize, slotSize, isHovered ? UITheme::HOVER : UITheme::SLOT_BACKGROUND);
+            DrawRectangleLines(slotX, slotY, slotSize, slotSize, isHovered ? UITheme::ACCENT : UITheme::BORDER);
             
             int itemIndex = i * columns + j + 1;
             Texture2D texture = itemTextures[itemIndex];
@@ -49,7 +42,7 @@ void World::DrawInventoryUI(const playerInventory& inventory) {
                 DrawTextureEx(texture, position, 0.0f, scale, WHITE);
                 const char* quantityText = TextFormat("%i", itemQuantity);
                 int textWidth = MeasureText(quantityText, 12);
-                DrawText(quantityText, slotX + (slotSize - textWidth)/2, slotY + 29, 12, textColor);
+                DrawText(quantityText, slotX + (slotSize - textWidth)/2, slotY + 29, 12, UITheme::TEXT_PRIMARY);
             }
         }
     }

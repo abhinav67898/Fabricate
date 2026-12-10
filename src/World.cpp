@@ -131,3 +131,28 @@ const char* World::getMachineName(Machines machine) {
             return "NONE";
     }
 }
+
+const char* World::getItemName(Items item) {
+    switch(item) {
+        case Items::IRON:
+            return "IRON";
+        case Items::COPPER:
+            return "COPPER";
+        case Items::COAL:
+            return "COAL";
+        case Items::MOLTEN_IRON:
+            return "MOLTEN IRON";
+        case Items::IRON_PLATE:
+            return "IRON PLATE";
+        case Items::IRON_DISK:
+            return "IRON DISK";
+        case Items::IRON_SHAFT:
+            return "IRON SHAFT";
+        case Items::GEAR_WHEEL:
+            return "GEAR WHEEL";
+        case Items::MECHANICAL_UNIT:
+            return "MECHANICAL UNIT";
+        default:
+            return "NONE";
+    }
+}
