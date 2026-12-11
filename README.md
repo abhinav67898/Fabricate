@@ -6,7 +6,7 @@ You'll have to mine resources and build machines and automate production and mak
 
 I got inspired by Factorio (I am an addit) and Mindustry
 
-**Current Version:** [v1.0-alpha.4](https://github.com/abhinav67898/Fabricate/releases/tag/v1.0.0-alpha2)
+**Current Version:** [v1.0.0-alpha.5](https://github.com/abhinav67898/Fabricate/releases/tag/v1.0.0-alpha5)
 **Development Status:** Active 
 
 ---
@@ -46,62 +46,13 @@ g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 - 3 -> Select Storage
 - 4 -> Select Smelter 
 - 5 -> Select Caster
+- 6 -> Select Rolling Mill
+- 7 -> Seect Stamping Press
+- 8 -> Select Lathe
+- 9 -> Select Gear Hobber
+- 0 -> Select Assembler
 - R -> Rotate Placement / Direcetion of the Conveyor
 - E -> Collect Resources From the Drill
-
-## Development Progress - v1.0 Alpha
-
-### World Generation
-- [x] 100 x 100 tile based world
-- [x] terrain generation using Perlin Noise
-- [x] Multiple Terrain and resource Types
-- [x] Mouse based Tile Selction
-
-### Player 
-- [x] WASD Movement
-- [x] Delta time based movement
-- [x] diagonal movement
-- [x] Camera movement
-- [x] Basic Inventory
-- [x] Manual resource Extraction
-
-### Mining and Automation
-- [x] Mining Drill Placement
-- [x] contruction costs
-- [x] Internal Drill Storage
-- [x] Manual Drill resource collection
-- [x] AUtomatic Drill to conveyor resource output 
-- [x] Direction Resource output
-
-### Conveyor System
-- [x] Conveyor Placement
-- [x] Drag Building
-- [x] Conveyor Rotaion
-- [x] LERP
-- [x] Basic Conveyor Handling 
-
-### Graphics and Interface
-- [x] Player Sprite
-- [x] Animated Minind Drills (Love that shi)
-- [x] Animated Convyors 
-- [x] Resource Sprites
-
----
-
-## Upcoming Freatures (v2.0-alpha1 ig?)
-
-- [] Machine Removal
-- [] Storage COntainers
-- [] Smelters and resource Processing
-- [] CRAFTING SYSTEMM
-- [] Automated Production 
-- [] Bijli aur pani (Electricity and Power management) 
-- [] World saving and loading and more
-- [] Custom UI and HUD
-- [] Terrain Textures
-- [] Sound Design 
-- [] Main menu and Settings 
-- [] Unique shit lol
 
 ---
 
@@ -112,6 +63,7 @@ g++ src/main.cpp -o Factorio.exe -lraylib -lopengl32 - lgdi32 -lwinmm
 - GCC / G++ -> Compiler
 - MSYS2 UCRT64 -> Development Enviornment
 - Git & Hub -> Version COntorl
+- Piskel -> Asset development
 
 ---
 
@@ -122,6 +74,8 @@ Fabricate/
 ├── src/          # C++ source code
 ├── assets/       # Textures, sprites and other resources
 ├── build/        # Compiled executables
+├── sandbox/      # UI testing enviornment
+├── Devlogs/      # uhm 
 ├── .gitignore    # Files Git should ignore
 └── README.md     # You're reading this
 ```

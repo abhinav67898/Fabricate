@@ -1,3 +1,31 @@
+# Changelog 
+
+All Changes are docmented here
+
+## v1.0.0-alpha5 - Advanced Manufacturing
+Released: 2026-12-11
+
+### Added:
+- Machines: Rolling Mill, Stamping Press, Lathe, Gear Hobber, Assembler.
+- Items: Iron Plates, Iron Disks, Iron Shafts, Gear Wheels, Mechanical Units 
+- Manufacturing Recipies
+- Boderless FUllscreen
+
+### Changes:
+- Recipe based system
+- Expanded Storage
+- REDESIGNED PLAYER UI EVERTHING
+
+### Fixes:
+- Incorrect processor transfer
+- Outofbound stuff
+- Duplication compilations
+
+### Known Issues:
+- Mining Drill lack a panel - Scheduled for v1.0.0-alpha10
+
+---
+
 ## v1.0.0-alpha4 - Resource Processing and Smelting
 
 ### Added:
