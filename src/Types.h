@@ -21,6 +21,7 @@ enum class Machines {
     LATHE,
     GEAR_HOBBER,
     ASSEMBLER,
+    SPLITTER,
     COUNT
 };
 
@@ -44,6 +45,11 @@ enum class Items {
     GEAR_WHEEL,
     MECHANICAL_UNIT,
     COUNT
+};
+
+struct SplitterData {
+    Items item = Items::NONE;
+    int nextOutput = 0;
 };
 
 struct playerInventory {
@@ -91,4 +97,5 @@ struct MachineData {
     ItemData item;
     StorageData storage;
     ProcessorData processor;
+    SplitterData splitter;
 };

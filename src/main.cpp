@@ -55,10 +55,13 @@ int main() {
         world.UpdateItems(dt);
         world.UpdateDrillAnimation(dt);
         world.UpdateProcessors(dt);
+        world.UpdateSplitterConveyorAnimation(dt);
 
         world.TransferItems();
         world.transferConveyorToProcessor();
         world.transferConveyorToStorage();
+        world.transferConveyorToSplitter();
+        world.transferSplitterToConveyor();
 
         world.OutputDrillResources();
         world.OutputProcessorResources();

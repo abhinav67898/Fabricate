@@ -60,6 +60,19 @@ void World::DrawMachines() {
                 DrawTexturePro(conveyorTexture[conveyorFrame], source, dest, origin, rotation, WHITE);
             }
 
+            if(machine.type == Machines::SPLITTER) {
+                Rectangle source = {0, 0, 16, 16};
+                Rectangle dest = {
+                    x * tileSize + tileSize / 2.0f,
+                    y * tileSize + tileSize / 2.0f,
+                    (float)tileSize,
+                    (float)tileSize
+                };
+                Vector2 origin = { tileSize / 2.0f, tileSize/ 2.0f};
+                float rotation = static_cast<int>(machine.direction) * 90.0f;
+                DrawTexturePro(splitterConveyorTexture[splitterConveyorFrame], source, dest, origin, rotation, WHITE);
+            }
+
             if(isStorageContainer(x,y)) {
                 Vector2 positionStorage =  {
                     (float)(x*tileSize),
@@ -98,6 +111,7 @@ void World::DrawMachines() {
                 float scale = (float)tileSize/stampingPressTexture[frame].width;
                 DrawTextureEx(stampingPressTexture[frame], positionStampingPress, 0.0f, scale, WHITE);
             }
+
 
             int machineIndex = static_cast<int>(machine.type);
             if(machineIndex > 0 && machineIndex < static_cast<int>(Machines::COUNT)) {
@@ -142,6 +156,18 @@ void World::DrawMachinePreview(int x, int y, Machines selectedMachine, Direction
             DrawTexturePro(conveyorTexture[conveyorFrame], source, dest, origin, rotation, tint); 
             break;
         }
+        case Machines::SPLITTER: {
+            Rectangle source = {0, 0, 16, 16};
+            Rectangle dest = {
+                x * tileSize + tileSize / 2.0f,
+                y * tileSize + tileSize / 2.0f,
+                (float)tileSize, (float)tileSize
+            };
+            Vector2 origin = {tileSize/2.0f, tileSize/2.0f};
+            float rotation = static_cast<int>(selectedDirection) * 90.0f;
+            DrawTexturePro(splitterConveyorTexture[splitterConveyorFrame], source, dest, origin, rotation, tint); 
+            break;
+        }
         case Machines::STORAGE: {
             Vector2 positionStorage =  {
                     (float)(x*tileSize),
@@ -182,7 +208,7 @@ void World::DrawMachinePreview(int x, int y, Machines selectedMachine, Direction
             break;
         }
     }
-    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL || isProcessor(selectedMachine)) {
+    if(selectedMachine == Machines::CONVEYOR || selectedMachine == Machines::DRILL || isProcessor(selectedMachine) || selectedMachine == Machines::SPLITTER) {
         DrawDirectionIndicator(x, y, selectedDirection);
     }
 }

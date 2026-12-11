@@ -1,0 +1,11 @@
+Z:/Programming/Fabricate/src/Items.cpp
+Z:/Programming/Fabricate/src/Machines.cpp
+Z:/Programming/Fabricate/src/main.cpp
+Z:/Programming/Fabricate/src/World.cpp
+Z:/Programming/Fabricate/src/IndO/Input.cpp
+Z:/Programming/Fabricate/src/Player/Player.cpp
+Z:/Programming/Fabricate/src/Recipes/Recipes.cpp
+Z:/Programming/Fabricate/src/Rendering/Renderer.cpp
+Z:/Programming/Fabricate/src/Textures/Textures.cpp
+Z:/Programming/Fabricate/src/UI/InventoryUI.cpp
+Z:/Programming/Fabricate/src/UI/UI.cpp

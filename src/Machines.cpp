@@ -28,6 +28,14 @@ void World::UpdateConveyorAnimation(float dt) {
     }
 }
 
+void World::UpdateSplitterConveyorAnimation(float dt) {
+    splitterConveyorTimer += dt;
+    while(splitterConveyorTimer >= 1.0f / splitterConveyorFPS) {
+        splitterConveyorFrame = (splitterConveyorFrame + 1) % 16;
+        splitterConveyorTimer -= 1.0f / splitterConveyorFPS;
+    }
+}
+
 void World::UpdateDrillAnimation(float dt) {
     drillFrameTimer += dt;
     while(drillFrameTimer >= 1.0f / drillFrameFPS) {
@@ -196,6 +204,8 @@ int World::getMachineCost(Machines machine) {
             return 30;
         case Machines::ASSEMBLER:
             return 40;
+        case Machines::SPLITTER:
+            return 5;
         default:
             return 0;
     }

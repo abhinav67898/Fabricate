@@ -60,6 +60,9 @@ void HandleMachineSelection(Machines& selectedMachine) {
     if(IsKeyPressed(KEY_F11)) {
         ToggleBorderlessWindowed();
     }
+    if(IsKeyPressed(KEY_MINUS)) {
+        selectedMachine = Machines::SPLITTER;
+    }
 }
 
 void HandleManualMining(Player& player, World& world, int mouseTileX, int mouseTileY) {
@@ -114,7 +117,7 @@ void HandleMachinePlacement(Player& player, World& world, int mouseTileX, int mo
     if(!IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
         return;
     }
-
+ 
     if(!world.canPlaceMachine(mouseTileX, mouseTileY, selectedMachine, player.inventory)) {
         return;
     }

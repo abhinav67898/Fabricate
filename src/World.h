@@ -22,6 +22,11 @@ class World {
         float conveyorTimer = 0.0f;
         float conveyorFPS = 24.0f;
 
+        Texture2D splitterConveyorTexture[16];
+        int splitterConveyorFrame = 0;
+        float splitterConveyorTimer = 0.0f;
+        float splitterConveyorFPS = 24.0f;
+
         Texture2D oresTextures[3];
         Texture2D ingotTextures[2];
         Texture2D moltenIronBlobTexture;
@@ -32,7 +37,6 @@ class World {
         Texture2D casterTexture[15];
         Texture2D stampingPressTexture[4];
         Texture2D staticMachineTextures[static_cast<int>(Items::COUNT)] = {};
-
 
         void Generate(); //World generation
         void Draw(); //Terrain Draw
@@ -63,17 +67,22 @@ class World {
         void UpdateMachines(float dt);
         void UpdateConveyorAnimation(float dt);
         void UpdateDrillAnimation(float dt);
+        void UpdateSplitterConveyorAnimation(float dt);
         void UpdateItems(float dt);
         void UpdateProcessors(float dt);
         void TransferItems();
         void OutputDrillResources();
-        void transferConveyorToProcessor();
         void OutputProcessorResources();
         
+        //Transferring
+        void transferConveyorToSplitter();
+        void transferConveyorToProcessor();
+        void transferConveyorToStorage();
+        void transferSplitterToConveyor();
+
         //Storage Functions
         int getStorageCount(const StorageData& storage);
         bool isStorageFull(const StorageData& storage);
-        void transferConveyorToStorage();
         
         //Validation Functions
         bool isValidtile(int x, int y);

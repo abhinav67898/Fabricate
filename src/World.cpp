@@ -84,6 +84,7 @@ bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventor
         case Machines::LATHE:
         case Machines::GEAR_HOBBER:
         case Machines::ASSEMBLER:
+        case Machines::SPLITTER:
             return(inventory.quantities[static_cast<int>(Items::IRON)] >= getMachineCost(machine));
         default:
             return false;
@@ -127,6 +128,8 @@ const char* World::getMachineName(Machines machine) {
             return "GEAR HOBBER";
         case Machines::ASSEMBLER:
             return "ASSEMBLER";
+        case Machines::SPLITTER:
+            return "SPLITTER CONVEYOR";
         default:
             return "NONE";
     }

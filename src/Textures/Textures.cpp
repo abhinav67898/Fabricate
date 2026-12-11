@@ -21,6 +21,7 @@
 #include "../../assets/Sprites/latheSprite.c"
 #include "../../assets/Sprites/gearHobberSprite.c"
 #include "../../assets/Sprites/assemblerSprite.c"
+#include "../../assets/Sprites/splitterConveyorSprite.c"
 
 void Player::LoadPlayerTexture() {
     Image playerImage = {(void*)charactersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
@@ -38,6 +39,16 @@ void World::LoadConveyorTextures() {
         };
         conveyorTexture[i] = LoadTextureFromImage(frame);
         SetTextureFilter(conveyorTexture[i], TEXTURE_FILTER_POINT);
+    }
+
+    for(int i = 0; i < SPLITTERCONVEYORSPRITE_FRAME_COUNT; i++) {
+        Image frame = {
+            (void*)splitterconveyorsprite_data[i],
+            16, 16, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+        splitterConveyorTexture[i] = LoadTextureFromImage(frame);
+        SetTextureFilter(splitterConveyorTexture[i], TEXTURE_FILTER_POINT);
     }
 }
 

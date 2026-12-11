@@ -7,6 +7,5 @@ build/
 # Object files
 *.o
 *.obj
-sources.txt
 *.exe
 build/
