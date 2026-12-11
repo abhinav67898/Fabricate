@@ -128,24 +128,39 @@ void World::transferSplitterToConveyor() {
     for(int y = 0; y < height; y++) {
         for(int x = 0; x < width; x++) {
             MachineData& source = machinesTiles[y][x];
-            if(isConveyor(x,y) && !isEmptyConveyor(x,y) && source.item.progress >= 1.0f) {
-                Vector2 dir = getDirectionVector(source.direction);
-                int nextX = x + (int)dir.x;
-                int nextY = y + (int)dir.y;
+
+            if(source.type != Machines::SPLITTER || source.splitter.item == Items::NONE) {
+                continue;
+            }
+
+            int dir = static_cast<int>(source.direction);
+        
+            Direction left = static_cast<Direction>((dir + 3) %4);
+            Direction right = static_cast<Direction>((dir + 1) %4);
+
+            Direction outputs[2] = {left, right};
+
+            
+            
+            for(int i = 0; i < 2; i++) {
+                int outputIndex = (source.splitter.nextOutput + i) % 2;
+                Vector2 outputDirection = getDirectionVector(outputs[outputIndex]);
+                int nextX = x + (int)outputDirection.x;
+                int nextY = y + (int)outputDirection.y;
 
                 if(!isValidtile(nextX, nextY)) {
                     continue;
                 }
+                
+                MachineData& dest = machinesTiles[nextY][nextX];    
 
-                MachineData& dest = machinesTiles[nextY][nextX];
-                if(source.direction == dest.direction && dest.type == Machines::SPLITTER) {
-                    if(dest.item.type == Items::NONE) {
-                        dest.item.type == source.item.type;
-                        source.item.type = Items::NONE;
-                        source.item.progress = 0.0f;
-                    }
+                if(isConveyor(nextX, nextY) && isEmptyConveyor(nextX, nextY)) {
+                    dest.item.type = source.splitter.item;
+                    dest.item.progress = 0.0f;
+                    source.splitter.item = Items::NONE;
+                    source.splitter.nextOutput = 1 - outputIndex;
+                    break;
                 }
-
             }
         }
     }
