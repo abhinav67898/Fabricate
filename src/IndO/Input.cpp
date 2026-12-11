@@ -56,6 +56,10 @@ void HandleMachineSelection(Machines& selectedMachine) {
     if(IsKeyPressed(KEY_ZERO)) {
         selectedMachine = Machines::ASSEMBLER;
     }
+    //ToggleFullScreen
+    if(IsKeyPressed(KEY_F11)) {
+        ToggleBorderlessWindowed();
+    }
 }
 
 void HandleManualMining(Player& player, World& world, int mouseTileX, int mouseTileY) {

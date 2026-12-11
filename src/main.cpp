@@ -9,13 +9,20 @@
 
 int main() {
     Player player;
-    World world{worldWidth, worldHeight, tileSize};
+    static World world{worldWidth, worldHeight, tileSize};
 
     //Initialise Window   
-    InitWindow(cellSize*40 , cellSize*40, "Fabricate");
+    InitWindow(windowWidth, windowHeight, "Fabricate");
+    int monitor = GetCurrentMonitor();
+    ToggleBorderlessWindowed();
     SetTargetFPS(frameRate);
 
-    Camera2D camera = {{(float)cellSize*20, (float)cellSize*20}, {player.x, player.y}, 0.0f, 1.0f};
+    Camera2D camera = {
+        {(float)GetScreenWidth()/2.0f, (float)GetScreenHeight()/2.0f},
+        {player.x, player.y},
+        0.0f,
+        1.0f
+    };
 
     Machines selectedMachine = Machines::DRILL;
     Direction selectedDirection = Direction::RIGHT;
@@ -28,6 +35,8 @@ int main() {
     world.LoadProcessorTextures();
     world.LoadIngotTextures();
     world.LoadMoltenIronTexture();
+    world.LoadManufacturingMachineTextures();
+    world.LoadManufacturingTextures();
 
     world.Generate();
     while(WindowShouldClose() == false) {
@@ -83,12 +92,9 @@ int main() {
             world.DrawMachineInfo(selectedMachine, player.inventory);
             DrawText(TextFormat("X: %.2f | Y: %2.f", mousePosition.x, mousePosition.y), 10, 40, 20, BLACK);
             DrawText(TextFormat("X : %.2f | Y: %.2f", player.x, player.y), 10, 10, 20, BLACK);
-            DrawText(TextFormat("Iron: %d", player.inventory.iron), 10, 70, 20, WHITE);
-            DrawText(TextFormat("Copper: %d", player.inventory.copper), 10, 100, 20, WHITE);
-            DrawText(TextFormat("Coal: %d", player.inventory.coal), 10, 130, 20, WHITE);
-            DrawText(TextFormat("Iron Ingots: %d", player.inventory.ironIngots), 10, 160, 20, WHITE);
             world.drawStorageUI(mouseTileX, mouseTileY);
             world.drawProcessorUI(mouseTileX, mouseTileY);
+            world.DrawInventoryUI(player.inventory);
         EndDrawing();
     };
 
@@ -99,8 +105,10 @@ int main() {
     }
     for(int i = 0; i < 12; i ++) {
         UnloadTexture(world.drillTexture[i]);
-        UnloadTexture(world.smelterTexture[i]);
     };
+    for(int i = 0; i < 11; i++) {
+        UnloadTexture(world.smelterTexture[i]);
+    }
     for(int i = 0; i < 3; i++) {
         UnloadTexture(world.oresTextures[i]);
     }

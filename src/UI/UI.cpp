@@ -248,17 +248,19 @@ void World::DrawInventoryUI(const playerInventory& inventory) {
             DrawRectangleLines(slotX, slotY, slotSize, slotSize, isHovered ? UITheme::ACCENT : UITheme::BORDER);
             
             int itemIndex = i * columns + j + 1;
-            Texture2D texture = itemTextures[itemIndex];
-            if(itemIndex > 0 && itemIndex < static_cast<int>(Items::COUNT) && texture.id > 0 && texture.width > 0) {
-                int itemQuantity = inventory.quantities[itemIndex];
-                int horizontalOffset = (slotSize - itemSpriteSize) / 2;
-                int verticalOffset = (slotSize - itemSpriteSize) / 4;
-                float scale = (float)itemSpriteSize / texture.width;
-                Vector2 position = {(float)(slotX + horizontalOffset), (float)(slotY + verticalOffset)};
-                DrawTextureEx(texture, position, 0.0f, scale, WHITE);
-                const char* quantityText = TextFormat("%i", itemQuantity);
-                int textWidth = MeasureText(quantityText, 12);
-                DrawText(quantityText, slotX + (slotSize - textWidth)/2, slotY + 29, 12, UITheme::TEXT_PRIMARY);
+            if(itemIndex > 0 && itemIndex < static_cast<int>(Items::COUNT)) {
+                Texture2D texture = itemTextures[itemIndex];
+                if(texture.id > 0 && texture.width > 0) {
+                    int itemQuantity = inventory.quantities[itemIndex];
+                    int horizontalOffset = (slotSize - itemSpriteSize) / 2;
+                    int verticalOffset = (slotSize - itemSpriteSize) / 4;
+                    float scale = (float)itemSpriteSize / texture.width;
+                    Vector2 position = {(float)(slotX + horizontalOffset), (float)(slotY + verticalOffset)};
+                    DrawTextureEx(texture, position, 0.0f, scale, WHITE);
+                    const char* quantityText = TextFormat("%i", itemQuantity);
+                    int textWidth = MeasureText(quantityText, 12);
+                    DrawText(quantityText, slotX + (slotSize - textWidth)/2, slotY + 29, 12, UITheme::TEXT_PRIMARY);
+                }
             }
         }
     }
