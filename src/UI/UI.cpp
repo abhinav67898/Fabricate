@@ -83,16 +83,21 @@ void World::drawProcessorUI(int x, int y) {
         return;
     }
     MachineData& machine = machinesTiles[y][x];
-    if(machine.type != Machines::SMELTER && machine.type != Machines::CASTER) {
-        return;
-    }
     if(!isProcessor(machine.type)) {
         return;
     }
     Recipe recipe = getRecipe(machine.type);
+    
+    int activeInputs = 0;
+    for(int i = 0; i < 2; i++) {
+        const ResourceSlot& input = machine.processor.inputs[i];
+        if(input.type != Items::NONE) {
+            activeInputs++;
+            int panelHeight = 265 + (activeInputs - 1)(36 + 6);
+        }
+    }
 
     int panelWidth = 300;
-    int panelHeight = 300;
     int margin = 16;
     int padding = 14;
     int accentThickness = 3;
@@ -109,7 +114,9 @@ void World::drawProcessorUI(int x, int y) {
     int panelX = GetScreenWidth() - panelWidth - margin;
     int panelY =  154 + margin + interUIspacing;
 
-    Texture2D texture = itemTextures[static_cast<int>(machine.processor.inputs[0].type)];
+
+    Texture2D textureInput = itemTextures[static_cast<int>(machine.processor.inputs[0].type)];
+    Texture2D textureOutput = itemTextures[static_cast<int>(machine.processor.output.type)];
 
     DrawRectangle(panelX, panelY, panelWidth, panelHeight, UITheme::PANEL_BACKGROUND);
     DrawRectangle(panelX, panelY, panelWidth, accentThickness, UITheme::ACCENT);
@@ -121,17 +128,43 @@ void World::drawProcessorUI(int x, int y) {
 
     DrawText("INPUT RESOURCES", panelX + padding, panelY + padding + spacing * 4, 10, UITheme::TEXT_SECONDARY);
 
-    DrawRectangle(panelX + padding, panelY + padding + spacing * 5, panelWidth - padding * 2, resourceSlotHeight, UITheme::SLOT_BACKGROUND);
-    Vector2 positionTexture = {
-        (float)(panelX + padding),
-        (float)(panelY + padding + spacing * 5)
+    int rowX = panelX + padding;
+    int rowY = panelY + padding + spacing*5;
+    int rowWidth = panelWidth - padding*2;
+
+    DrawRectangle(rowX, rowY, rowWidth, resourceSlotHeight, UITheme::SLOT_BACKGROUND);
+    Vector2 positionInputTexture = {
+        (float)(rowX + 6),
+        (float)(rowY + 6)
     };
-    float scale = (float)resourceSpriteSize / texture.width; 
-    DrawTextureEx(texture, positionTexture, 0.0f, scale, WHITE);
-    DrawText(TextFormat("%s", getItemName(machine.processor.inputs[0].type)), panelX + padding + resourceSpriteSize, panelY + padding + spacing * 5, 12, WHITE);
-    DrawText(TextFormat("%s", getItemName(machine.processor.inputs[0].type)), panelX - padding - MeasureText("DIh", 12), panelY + padding + spacing * 5, 12, WHITE);
+    float scaleInput = (float)resourceSpriteSize / textureInput.width; 
+    DrawTextureEx(textureInput, positionInputTexture, 0.0f, scaleInput, WHITE);
+    DrawText(TextFormat("%s", getItemName(machine.processor.inputs[0].type)), rowX + 38, rowY + 11, 12, WHITE);
+    DrawText(TextFormat("%i / %i", machine.processor.inputs[0].amount, machine.processor.inputs[0].capacity), panelX - MeasureText("DIh", 12) + panelWidth - padding*2 - margin - 6, rowY + 12, 12, WHITE);
+
+    DrawText("OUTPUT RESOURCES", panelX + padding, rowY + spacing * 3, 10, UITheme::TEXT_SECONDARY);
     
-    
+    DrawRectangle(rowX, rowY + spacing * 4, rowWidth, resourceSlotHeight, UITheme::SLOT_BACKGROUND);
+    Vector2 positionOutputTexture = {
+        (float)(rowX + 6),
+        (float)(rowY + 6 + spacing * 4)
+    };
+    float scaleOutput = (float)resourceSpriteSize / textureOutput.width; 
+    DrawTextureEx(textureOutput, positionOutputTexture, 0.0f, scaleOutput, WHITE);
+    DrawText(TextFormat("%s", getItemName(machine.processor.output.type)), rowX + 38 , rowY + 11 + spacing * 4, 12, WHITE);
+    DrawText(TextFormat("%i / %i", machine.processor.output.amount, machine.processor.output.capacity), panelX - MeasureText("DIh", 12) + panelWidth - padding*2 - margin - 6, rowY + 12 + spacing * 4, 12, WHITE);
+
+    DrawLine(panelX + padding, panelY + padding + spacing * 5, panelX + panelWidth - padding, panelY + padding + spacing * 5, UITheme::BORDER);
+
+    DrawText("Production Process", panelX + padding, rowY + padding + spacing * 6, 10, UITheme::TEXT_SECONDARY);
+    int barWidth = panelWidth - padding * 2;
+    float progress = (float) machine.timer / recipe.processingTime;
+    DrawRectangle(panelX + padding, rowY + padding + spacing * 7, barWidth, progressBarHeight, UITheme::SLOT_BACKGROUND);
+    DrawRectangle(panelX + padding, rowY + padding + spacing * 7, barWidth * progress, progressBarHeight, UITheme::ACCENT);
+    bool isProcessing = machine.processor.inputs[0].amount > 0 && machine.processor.output.amount + 1 < machine.processor.output.capacity;
+    DrawText(isProcessing ? "PROCESSING" : "IDLE", panelX + padding, rowY + padding + spacing * 8, 10, isProcessing ? UITheme::SUCCESS : UITheme::ERROR);
+    const char* timerDisplayText = TextFormat("%fs / %fs", machine.timer / recipe.processingTime);
+    DrawText(timerDisplayText, panelX + panelWidth - MeasureText(timerDisplayText, 12), rowY + padding + spacing * 8, 10, UITheme::TEXT_SECONDARY);
 }
 
 void World::DrawMachineInfo(Machines selectedMachine, const playerInventory& inventory) {
