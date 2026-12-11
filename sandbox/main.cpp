@@ -29,8 +29,8 @@ int main(){
     world.machinesTiles[1][1].type = Machines::SMELTER;
     world.machinesTiles[1][1].processor.inputs[0].type = Items::IRON;
     world.machinesTiles[1][1].processor.inputs[0].amount = 10;
-    world.machinesTiles[1][1].processor.inputs[1].type = Items::NONE;
-    world.machinesTiles[1][1].processor.inputs[1].amount = 0;
+    world.machinesTiles[1][1].processor.inputs[1].type = Items::IRON_DISK;
+    world.machinesTiles[1][1].processor.inputs[1].amount = 3;
     world.machinesTiles[1][1].processor.output.type = Items::MOLTEN_IRON;
     world.machinesTiles[1][1].processor.output.amount = 12;
     
