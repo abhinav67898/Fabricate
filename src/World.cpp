@@ -163,6 +163,8 @@ const char* World::getItemName(Items item) {
             return "COPPER";
         case Items::COAL:
             return "COAL";
+        case Items::IRON_INGOT:
+            return "IRON INGOT";
         case Items::MOLTEN_IRON:
             return "MOLTEN IRON";
         case Items::IRON_PLATE:

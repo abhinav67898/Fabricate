@@ -58,7 +58,7 @@ void World::UpdateCorruptionAttack(float dt, Player& player) {
     }
     for(CorruptionSourceData& source: corruptionSources) {
         Vector2 sourceCenter = {((source.x + 0.5f)*tileSize), ((source.y + 0.5f)*tileSize)};
-        Vector2 playerCenter = {player.x, player.y};
+        Vector2 playerCenter = {player.x + 24.0f, player.y + 24.0f};
         float distance = Vector2Distance(sourceCenter, playerCenter);
         float radius = corruptionAttackRadius * tileSize;
         

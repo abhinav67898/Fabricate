@@ -57,7 +57,7 @@ enum class Corruption {
 struct CorruptionSourceData {
     int x = 0;
     int y = 0;
-    int health = 0;
+    int health = 10;
     float attackTimer = 0.0f;
 };
 

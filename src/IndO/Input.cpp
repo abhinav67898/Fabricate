@@ -219,6 +219,12 @@ void HandleMachineRemoval(Player& player, World& world, int mouseTileX, int mous
                 }
                 break;
             }
+            case Machines::SPLITTER: {
+                if(machine.splitter.item != Items::NONE && machine.splitter.item != Items::COUNT) {
+                    player.inventory.quantities[static_cast<int>(machine.splitter.item)]++;
+                }
+                break;
+            }
             default:
                 break;
         }

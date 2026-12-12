@@ -55,7 +55,7 @@ class World {
         Texture2D smelterTexture[11];
         Texture2D casterTexture[15];
         Texture2D stampingPressTexture[4];
-        Texture2D staticMachineTextures[static_cast<int>(Items::COUNT)] = {};
+        Texture2D staticMachineTextures[static_cast<int>(Machines::COUNT)] = {};
         
         void Generate(); //World generation
         void Draw(); //Terrain Draw
