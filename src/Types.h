@@ -54,6 +54,13 @@ enum class Corruption {
     SOURCE
 };
 
+struct CorruptionSourceData {
+    int x = 0;
+    int y = 0;
+    int health = 0;
+    float attackTimer = 0.0f;
+};
+
 struct SplitterData {
     Items item = Items::NONE;
     int nextOutput = 0;

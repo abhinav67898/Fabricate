@@ -40,77 +40,112 @@ int main() {
     world.LoadCorruptionSourceTexture();
 
     world.Generate();
+    Vector2 spawnPosition = {player.x, player.y};
     while(WindowShouldClose() == false) {
-        player.Update();
-        camera.target = {player.x, player.y};
+        if(player.health > 0) {
+            player.Update();
+        }
+        
+        camera.offset = {
+            GetScreenWidth() / 2.0f,
+            GetScreenHeight() / 2.0f
+        };
 
+        float halfWidth = GetScreenWidth() / (2.0f * camera.zoom);
+        float halfHeight = GetScreenHeight() / (2.0f * camera.zoom);
+
+        float mapWidth = world.width * tileSize;
+        float mapHeight = world.height * tileSize;
+
+        camera.target.x = (mapWidth <= halfWidth * 2) ? mapWidth / 2.0f : Clamp(player.x, halfWidth, mapWidth - halfWidth);
+        camera.target.y = (mapHeight <= halfHeight * 2) ? mapHeight / 2.0f : Clamp(player.y, halfHeight, mapHeight - halfHeight);
+        
         Vector2 mousePosition = GetScreenToWorld2D(GetMousePosition(), camera);
         int mouseTileX = (int)floor(mousePosition.x/tileSize);
         int mouseTileY = (int)floor(mousePosition.y/tileSize);
-
-        HandleInput(player, world, selectedMachine, selectedDirection, player.inventory, mouseTileX, mouseTileY);
-        float dt = GetFrameTime();
-
-        world.UpdateMachines(dt);
-        world.UpdateConveyorAnimation(dt);
-        world.UpdateItems(dt);
-        world.UpdateDrillAnimation(dt);
-        world.UpdateProcessors(dt);
-        world.UpdateSplitterConveyorAnimation(dt);
-        world.UpdateCorruption(dt);
-
-        world.TransferItems();
-        world.transferConveyorToProcessor();
-        world.transferConveyorToStorage();
-        world.transferConveyorToSplitter();
-        world.transferSplitterToConveyor();
-
-        world.OutputDrillResources();
-        world.OutputProcessorResources();
-
-        world.UpdateCorruptionAttack(dt, player);
-
-        BeginDrawing();
-            ClearBackground(GREEN);
         
-            BeginMode2D(camera);
-                world.Draw();
-                world.DrawCorruption();
-                world.DrawMachines();
-                world.DrawItems();
-                player.Draw();
-                world.DrawMachinePreview(mouseTileX, mouseTileY, selectedMachine, selectedDirection, player.inventory);
-                if(world.isValidtile(mouseTileX, mouseTileY)) {
-                    DrawRectangleLines(
-                        mouseTileX * tileSize,
-                        mouseTileY * tileSize,
-                        tileSize,
-                        tileSize,
-                        RED
+        float dt = GetFrameTime();
+        
+        BeginDrawing();
+        if(player.health > 0) {
+            HandleInput(player, world, selectedMachine, selectedDirection, player.inventory, mouseTileX, mouseTileY);
+            world.UpdateMachines(dt);
+            world.UpdateConveyorAnimation(dt);
+            world.UpdateItems(dt);
+            world.UpdateDrillAnimation(dt);
+            world.UpdateProcessors(dt);
+            world.UpdateSplitterConveyorAnimation(dt);
+            world.UpdateCorruption(dt);
+    
+            world.TransferItems();
+            world.transferConveyorToProcessor();
+            world.transferConveyorToStorage();
+            world.transferConveyorToSplitter();
+            world.transferSplitterToConveyor();
+    
+            world.OutputDrillResources();
+            world.OutputProcessorResources();
+    
+            world.UpdateCorruptionAttack(dt, player);
+    
+                ClearBackground(GREEN);
+            
+                BeginMode2D(camera);
+                    world.Draw();
+                    world.DrawCorruption();
+                    world.DrawMachines();
+                    world.DrawItems();
+                    player.Draw();
+                    world.DrawMachinePreview(mouseTileX, mouseTileY, selectedMachine, selectedDirection, player.inventory);
+                    if(world.isValidtile(mouseTileX, mouseTileY)) {
+                        DrawRectangleLines(
+                            mouseTileX * tileSize,
+                            mouseTileY * tileSize,
+                            tileSize,
+                            tileSize,
+                            RED
+                        );
+                    }
+                EndMode2D();
+    
+                DrawText(TextFormat("Player HP: %d", player.health), 10, 70, 20, RED);
+    
+                DrawText(TextFormat("Source HP: %d", world.corruptionSourceHealth), 10, 100, 20, PURPLE);
+    
+                DrawText(TextFormat("Corruption Active: %d", world.corruptionActive), 10, 130, 20, BLACK);
+    
+                if(world.isValidtile(mouseTileX, mouseTileY) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL) {
+                    DrawText(
+                        TextFormat("Drill Storage: %d / 10", world.machinesTiles[mouseTileY][mouseTileX].storedResources),
+                        10, 160, 20, WHITE
                     );
                 }
-            EndMode2D();
-
-            DrawText(TextFormat("Player HP: %d", player.health), 10, 70, 20, RED);
-
-            DrawText(TextFormat("Source HP: %d", world.corruptionSourceHealth), 10, 100, 20, PURPLE);
-
-            DrawText(TextFormat("Corruption Active: %d", world.corruptionActive), 10, 130, 20, BLACK);
-
-            if(world.isValidtile(mouseTileX, mouseTileY) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL) {
-                DrawText(
-                    TextFormat("Drill Storage: %d / 10", world.machinesTiles[mouseTileY][mouseTileX].storedResources),
-                    10, 160, 20, WHITE
-                );
+                world.DrawMachineInfo(selectedMachine, player.inventory);
+                DrawText(TextFormat("X: %.2f | Y: %2.f", mousePosition.x, mousePosition.y), 10, 40, 20, BLACK);
+                DrawText(TextFormat("X : %.2f | Y: %.2f", player.x, player.y), 10, 10, 20, BLACK);
+                world.drawStorageUI(mouseTileX, mouseTileY);
+                world.drawProcessorUI(mouseTileX, mouseTileY);
+                world.DrawInventoryUI(player.inventory);
+            } else {
+                ClearBackground(BLACK);
+                DrawText("GAME OVER",
+                    (GetScreenWidth() - MeasureText("GAME OVER", 40)) / 2,
+                    GetScreenHeight() / 2 - 40,
+                    40, WHITE);
+                
+                DrawText("Press ENTER to Respawn",
+                    (GetScreenWidth() - MeasureText("Press ENTER to Respawn", 20)) / 2,
+                    GetScreenHeight() / 2 + 20,
+                    20, GRAY);
+                if(IsKeyPressed(KEY_ENTER)) {
+                    player.health = player.maxHealth;
+                    player.x = spawnPosition.x;
+                    player.y = spawnPosition.y;
+                    world.corruptionAttacktimer = 0.0f;
+                }
             }
-            world.DrawMachineInfo(selectedMachine, player.inventory);
-            DrawText(TextFormat("X: %.2f | Y: %2.f", mousePosition.x, mousePosition.y), 10, 40, 20, BLACK);
-            DrawText(TextFormat("X : %.2f | Y: %.2f", player.x, player.y), 10, 10, 20, BLACK);
-            world.drawStorageUI(mouseTileX, mouseTileY);
-            world.drawProcessorUI(mouseTileX, mouseTileY);
-            world.DrawInventoryUI(player.inventory);
-        EndDrawing();
-    };
+            EndDrawing();
+        };
 
     UnloadTexture(player.playerTexture);
     for(int i = 0; i < 15; i ++) {

@@ -4,6 +4,7 @@
 #include "Types.h"
 #include "Recipes/Recipes.h"
 #include "Player/Player.h"
+#include <vector>
 
 class World {
     public: 
@@ -40,21 +41,24 @@ class World {
         float corruptionAttackRadius = 10.0f;
         float corruptionAttackInterval = 1.0;
         bool corruptionActive = true;
-
         int corruptionSourceX = 50;
         int corruptionSourceY = 50;
-
+        std::vector<CorruptionSourceData> corruptionSources;
+        float corruptionSpawnTimer = 0.0f;
+        float corruptionBaseSpawnInterval = 90.0f;
+        float corruptionMinSpawnInterval = 15.0f;
+        
         Texture2D oresTextures[3];
         Texture2D ingotTextures[2];
         Texture2D moltenIronBlobTexture;
         Texture2D itemTextures[static_cast<int>(Items::COUNT)] = {};
-
+        
         Texture2D storageContainerTexture;
         Texture2D smelterTexture[11];
         Texture2D casterTexture[15];
         Texture2D stampingPressTexture[4];
         Texture2D staticMachineTextures[static_cast<int>(Items::COUNT)] = {};
-
+        
         void Generate(); //World generation
         void Draw(); //Terrain Draw
         void DrawCorruption(); //Dra coprton bruh
@@ -62,7 +66,7 @@ class World {
         void DrawItems(); //Draw Items
         void drawStorageUI(int mouseTileX, int mouseTileY);
         void DrawMachinePreview(int mouseTileX, int mouseTileY, Machines selectedMachine, Direction selectedDirection, const playerInventory& inventory);
-
+        
         //Textures Loading
         void LoadConveyorTextures();
         void LoadDrillTextures();
@@ -76,12 +80,12 @@ class World {
         void LoadStaticMachineTextures(Machines machine, void* data, int width, int height);
         void LoadManufacturingMachineTextures();
         void LoadCorruptionSourceTexture();
-
+        
         //UI Functions
         void DrawMachineInfo(Machines selectedMachine, const playerInventory& inventory);
         void drawProcessorUI(int x, int y);
         void DrawInventoryUI(const playerInventory& inventory);
-
+        
         //Machine Updates
         void UpdateMachines(float dt);
         void UpdateConveyorAnimation(float dt);
@@ -93,10 +97,12 @@ class World {
         void TransferItems();
         void OutputDrillResources();
         void OutputProcessorResources();
-
+        
         //Corruption
         void UpdateCorruptionAttack(float dt, Player& player);
         void AttackCorruptionSource(Player& player);
+        bool SpawnCorruptionSource();
+        void UpdateCorruptionSpawning(float dt);
         
         //Transferring
         void transferConveyorToSplitter();
