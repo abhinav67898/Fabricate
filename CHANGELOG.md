@@ -2,6 +2,30 @@
 
 All Changes are docmented here
 
+## v1.0.0-alpha6 - Advanced Logistics 01 & Corruption
+So, this'll be the first playable release of Fabricate.
+
+### Added:
+- Splitter Conveyors
+- Corruption Generation
+- Player comact and health system
+- Manual Coruption removal
+- Player Respawning
+- Camera Boundaries
+- Procedural terrain Geneartion
+
+### Changes:
+- Congestion handling
+- World map Improval
+
+### Known Limitations
+- Fair Conveyor management
+- Basic Combact 
+- No Save/load system
+- Futher Balancing and UI 
+
+---
+
 ## v1.0.0-alpha5 - Advanced Manufacturing
 Released: 2026-12-11
 
