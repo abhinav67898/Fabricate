@@ -6,7 +6,7 @@
 #include <algorithm>
 
 void World::UpdateCorruption(float dt) {
-    if(!corruptionActive) {
+    if(corruptionSources.empty()) {
         return;
     }
     corruptionTimer += dt;
@@ -69,8 +69,9 @@ void World::UpdateCorruptionAttack(float dt, Player& player) {
                 player.health -= 5;
                 source.attackTimer -= corruptionAttackInterval;
                 TraceLog(LOG_INFO, "Haww player got attacked");
-                if(player.health < 0 ) {
+                if(player.health <= 0 ) {
                     player.health = 0;
+                    break;
                 }
             }
         } else {
@@ -80,20 +81,53 @@ void World::UpdateCorruptionAttack(float dt, Player& player) {
 }
 
 void World::AttackCorruptionSource(Player& player) {
-    Corruption& corruption = corruptionTiles[corruptionSourceY][corruptionSourceX];
-    if(corruptionActive && player.health > 0 && corruption == Corruption::SOURCE) { 
-        Vector2 sourceCenter = {((corruptionSourceX + 0.5f)*tileSize), ((corruptionSourceY + 0.5f)  *tileSize)};
-        Vector2 playerCenter = {player.x, player.y};
+    if(player.health <= 0) {
+        return;
+    }
+
+    int nearestIndex = -1;
+    float nearestDistance = tileSize * 2.0f;
+
+    Vector2 playerCenter = {player.x, player.y};
+
+    // Find the nearest source
+    for(int i = 0; i < static_cast<int>(corruptionSources.size()); i++) {
+        CorruptionSourceData& source = corruptionSources[i];
+
+        Vector2 sourceCenter = {
+            (source.x + 0.5f) * tileSize,
+            (source.y + 0.5f) * tileSize
+        };
+
         float distance = Vector2Distance(sourceCenter, playerCenter);
-        if(distance < tileSize * 2) {
-            corruptionSourceHealth--;
-            TraceLog(LOG_INFO, "Source attacked! HP: %d/6", corruptionSourceHealth);
-            if(corruptionSourceHealth <= 0) {
-                corruption = Corruption::CORRUPTED;
-                corruptionActive = false;
-                corruptionSourceHealth = 0;
-            }
+
+        if(distance <= nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = i;
         }
+    }
+
+    // No source within attack range
+    if(nearestIndex == -1) {
+        return;
+    }
+
+    // Attack the selected source
+    CorruptionSourceData& target = corruptionSources[nearestIndex];
+
+    target.health--;
+
+    TraceLog(LOG_INFO, "Source attacked! HP: %d/6", target.health);
+
+    // Destroy the source
+    if(target.health <= 0) {
+        corruptionTiles[target.y][target.x] = Corruption::CORRUPTED;
+
+        corruptionSources.erase(
+            corruptionSources.begin() + nearestIndex
+        );
+
+        TraceLog(LOG_INFO, "Corruption source destroyed!");
     }
 }
 
@@ -125,4 +159,16 @@ void World::UpdateCorruptionSpawning(float dt) {
             TraceLog(LOG_INFO, "New Source Spawned!!!");
         }
     }
+}
+
+float World::GetCorruptionPercentage() {
+    int counter = 0;
+    for(int x = 0; x < width; x++) {
+        for(int y = 0; y < height; y++) {
+            if(corruptionTiles[y][x] != Corruption::NONE) {
+                counter++;
+            }
+        }
+    }
+    return(static_cast<float>(counter) / (width*height)) * 100.0f;
 }

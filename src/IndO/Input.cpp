@@ -80,7 +80,7 @@ void HandleManualMining(Player& player, World& world, int mouseTileX, int mouseT
             return;
         }
         if(world.corruptionTiles[mouseTileY][mouseTileX] == Corruption::CORRUPTED) {
-            if(world.corruptionActive) {
+            if(!world.corruptionSources.empty()) {
                 return;
             } else {
                 world.corruptionTiles[mouseTileY][mouseTileX] = Corruption::NONE;

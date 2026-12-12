@@ -6,37 +6,51 @@
 
 //World Generation Function
 void World::Generate() {
-    int number; 
+    Image waterNoise = GenImagePerlinNoise(worldWidth, worldHeight, 0, 0, 5.0f);
+    Image ironNoise = GenImagePerlinNoise(worldWidth, worldHeight, 250, 500, 9.0f);
+    Image copperNoise = GenImagePerlinNoise(worldWidth, worldHeight, 700, 150, 9.0f);
+    Image coalNoise = GenImagePerlinNoise(worldWidth, worldHeight, 900, 800, 10.0f);
 
-    Image perlinNoise = GenImagePerlinNoise(
-        worldWidth, worldHeight, 0, 0, 2.0f
-    );
     for(int i = 0; i < worldHeight; i++) {
         for (int j = 0; j < worldWidth; j++) {
-            Color pixel = GetImageColor(perlinNoise, j, i);
-            number = pixel.r;
+            int water = GetImageColor(waterNoise, j, i).r;
+            int iron = GetImageColor(ironNoise, j, i).r;
+            int copper = GetImageColor(copperNoise, j, i).r;
+            int coal = GetImageColor(coalNoise, j, i).r;
             // 225 / 50% = 112
             // 225 / 20% = 45 
             // 225 / 10% = 23
-            if(number <= 147) {
-                tiles[i][j] = Terrain::GRASS;
-            } else if(number > 147 && number <= 157) {
+            if(water < 45) {
                 tiles[i][j] = Terrain::WATER;
-            } else if(number > 157 && number <= 180) {
+            }
+            else if(iron > 195) {
                 tiles[i][j] = Terrain::IRON;
-            } else if(number > 180 && number <= 203) {
+            }
+            else if(copper > 200) {
                 tiles[i][j] = Terrain::COPPER;
-            } else {    
+            }
+            else if(coal > 205) {
                 tiles[i][j] = Terrain::COAL;
-            };
+            }
+            else {
+                tiles[i][j] = Terrain::GRASS;
+            }
             //Machine Generation
-            machinesTiles[i][j].type = Machines::NONE;
+            machinesTiles[i][j] = MachineData{};
             //Corruption Generation
             corruptionTiles[i][j] = Corruption::NONE;
         }
     }
-    corruptionTiles[corruptionSourceY][corruptionSourceX] = Corruption::SOURCE;
-    UnloadImage(perlinNoise);
+    corruptionSources.clear();
+    corruptionTimer = 0.0f;
+    corruptionSpawnTimer = 0.0f;
+    worldDefeated = false;
+
+    SpawnCorruptionSource();
+    UnloadImage(waterNoise);
+    UnloadImage(ironNoise);
+    UnloadImage(copperNoise);
+    UnloadImage(coalNoise);
 }
 
 //Validation Functions

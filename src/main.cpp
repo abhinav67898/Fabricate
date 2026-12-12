@@ -41,8 +41,9 @@ int main() {
 
     world.Generate();
     Vector2 spawnPosition = {player.x, player.y};
+    playerInventory startingInventory = player.inventory;
     while(WindowShouldClose() == false) {
-        if(player.health > 0) {
+        if(player.health > 0 && !world.worldDefeated) {
             player.Update();
         }
         
@@ -67,7 +68,7 @@ int main() {
         float dt = GetFrameTime();
         
         BeginDrawing();
-        if(player.health > 0) {
+        if(player.health > 0 && !world.worldDefeated) {
             HandleInput(player, world, selectedMachine, selectedDirection, player.inventory, mouseTileX, mouseTileY);
             world.UpdateMachines(dt);
             world.UpdateConveyorAnimation(dt);
@@ -87,6 +88,10 @@ int main() {
             world.OutputProcessorResources();
     
             world.UpdateCorruptionAttack(dt, player);
+            world.UpdateCorruptionSpawning(dt);
+            if(world.GetCorruptionPercentage() >= world.corruptionDefeatThreshold) {
+                world.worldDefeated = true;
+            }
     
                 ClearBackground(GREEN);
             
@@ -110,9 +115,9 @@ int main() {
     
                 DrawText(TextFormat("Player HP: %d", player.health), 10, 70, 20, RED);
     
-                DrawText(TextFormat("Source HP: %d", world.corruptionSourceHealth), 10, 100, 20, PURPLE);
+                DrawText(TextFormat("World Corruption: %.2f%%", world.GetCorruptionPercentage()), 10, 130, 20, PURPLE);
     
-                DrawText(TextFormat("Corruption Active: %d", world.corruptionActive), 10, 130, 20, BLACK);
+                DrawText(TextFormat("Active Sources: %d", static_cast<int>(world.corruptionSources.size())), 10, 100, 20, PURPLE);
     
                 if(world.isValidtile(mouseTileX, mouseTileY) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL) {
                     DrawText(
@@ -126,6 +131,27 @@ int main() {
                 world.drawStorageUI(mouseTileX, mouseTileY);
                 world.drawProcessorUI(mouseTileX, mouseTileY);
                 world.DrawInventoryUI(player.inventory);
+            } else if(world.worldDefeated) {
+                ClearBackground(BLACK);
+                DrawText("WORLD LOST",
+                    (GetScreenWidth() - MeasureText("WORLD LOST", 40)) / 2,
+                    GetScreenHeight() / 2 - 40,
+                    40, WHITE);
+                
+                DrawText("Press ENTER to START AGAIN",
+                    (GetScreenWidth() - MeasureText("Press ENTER to START AGAIN", 20)) / 2,
+                    GetScreenHeight() / 2 + 20,
+                    20, GRAY);
+                if(IsKeyPressed(KEY_ENTER)) {
+                    world.Generate();
+                    player.health = player.maxHealth;
+                    player.inventory = startingInventory;
+                    player.x = spawnPosition.x;
+                    player.y = spawnPosition.y;
+
+                    selectedMachine = Machines::DRILL;
+                    selectedDirection = Direction::RIGHT;
+                }
             } else {
                 ClearBackground(BLACK);
                 DrawText("GAME OVER",
@@ -141,7 +167,9 @@ int main() {
                     player.health = player.maxHealth;
                     player.x = spawnPosition.x;
                     player.y = spawnPosition.y;
-                    world.corruptionAttacktimer = 0.0f;
+                    for(auto& source : world.corruptionSources) {
+                        source.attackTimer = 0.0f;
+                    }
                 }
             }
             EndDrawing();

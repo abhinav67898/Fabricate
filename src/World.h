@@ -36,17 +36,15 @@ class World {
         float corruptionSourceFPS = 24.0f;
         float corruptionTimer = 0.0f;
         float corruptionSpreadInterval = 5.0f;
-        int corruptionSourceHealth = 6;
-        float corruptionAttacktimer = 0.0f;
         float corruptionAttackRadius = 10.0f;
         float corruptionAttackInterval = 1.0;
-        bool corruptionActive = true;
-        int corruptionSourceX = 50;
-        int corruptionSourceY = 50;
         std::vector<CorruptionSourceData> corruptionSources;
         float corruptionSpawnTimer = 0.0f;
         float corruptionBaseSpawnInterval = 90.0f;
         float corruptionMinSpawnInterval = 15.0f;
+
+        bool worldDefeated = false;
+        float corruptionDefeatThreshold = 70.0f;
         
         Texture2D oresTextures[3];
         Texture2D ingotTextures[2];
@@ -103,6 +101,7 @@ class World {
         void AttackCorruptionSource(Player& player);
         bool SpawnCorruptionSource();
         void UpdateCorruptionSpawning(float dt);
+        float GetCorruptionPercentage();
         
         //Transferring
         void transferConveyorToSplitter();
