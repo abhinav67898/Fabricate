@@ -32,6 +32,32 @@ void World::Draw() {
     }
 }
 
+void World::DrawCorruption() {
+    for(int x = 0; x < 100; x++) {
+        for(int y = 0; y < 100; y++) {
+            switch(corruptionTiles[y][x]) {
+                case Corruption::NONE:
+                    break;
+                case Corruption::SOURCE: {
+                    Vector2 position = {
+                        (float)(x*tileSize), 
+                        (float)(y*tileSize)
+                    };
+                    int frame = static_cast<int>(GetTime() * 8) % 8;
+                    float scale = (float)tileSize/corruptionSourceTexture[frame].width;
+                    DrawTextureEx(corruptionSourceTexture[frame], position, 0.0f, scale, WHITE);
+                    break;
+                }
+                case Corruption::CORRUPTED:
+                    DrawRectangle(x*tileSize, y * tileSize, tileSize, tileSize, Color{128, 0, 128, 255});
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+}
+
 //Machine Drawing
 void World::DrawMachines() {
     for(int y = 0; y < height; y++) {

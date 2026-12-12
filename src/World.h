@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include "Types.h"
 #include "Recipes/Recipes.h"
+#include "Player/Player.h"
 
 class World {
     public: 
@@ -11,6 +12,7 @@ class World {
         int tileSize;
         Color tileColor;
         Terrain tiles[100][100];
+        Corruption corruptionTiles[100][100];
         MachineData machinesTiles[100][100];
         Texture2D drillTexture[12];
         int drillFrame = 0;
@@ -27,6 +29,21 @@ class World {
         float splitterConveyorTimer = 0.0f;
         float splitterConveyorFPS = 24.0f;
 
+        Texture2D corruptionSourceTexture[8];
+        int corruptionSourceFrame = 0;
+        float corruptionSourceTimer = 0.0f;
+        float corruptionSourceFPS = 24.0f;
+        float corruptionTimer = 0.0f;
+        float corruptionSpreadInterval = 5.0f;
+        int corruptionSourceHealth = 6;
+        float corruptionAttacktimer = 0.0f;
+        float corruptionAttackRadius = 10.0f;
+        float corruptionAttackInterval = 1.0;
+        bool corruptionActive = true;
+
+        int corruptionSourceX = 50;
+        int corruptionSourceY = 50;
+
         Texture2D oresTextures[3];
         Texture2D ingotTextures[2];
         Texture2D moltenIronBlobTexture;
@@ -40,6 +57,7 @@ class World {
 
         void Generate(); //World generation
         void Draw(); //Terrain Draw
+        void DrawCorruption(); //Dra coprton bruh
         void DrawMachines(); //Machine Drawing
         void DrawItems(); //Draw Items
         void drawStorageUI(int mouseTileX, int mouseTileY);
@@ -57,6 +75,7 @@ class World {
         void LoadManufacturingTextures();
         void LoadStaticMachineTextures(Machines machine, void* data, int width, int height);
         void LoadManufacturingMachineTextures();
+        void LoadCorruptionSourceTexture();
 
         //UI Functions
         void DrawMachineInfo(Machines selectedMachine, const playerInventory& inventory);
@@ -70,9 +89,14 @@ class World {
         void UpdateSplitterConveyorAnimation(float dt);
         void UpdateItems(float dt);
         void UpdateProcessors(float dt);
+        void UpdateCorruption(float dt);
         void TransferItems();
         void OutputDrillResources();
         void OutputProcessorResources();
+
+        //Corruption
+        void UpdateCorruptionAttack(float dt, Player& player);
+        void AttackCorruptionSource(Player& player);
         
         //Transferring
         void transferConveyorToSplitter();

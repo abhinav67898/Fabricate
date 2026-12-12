@@ -37,6 +37,7 @@ int main() {
     world.LoadMoltenIronTexture();
     world.LoadManufacturingMachineTextures();
     world.LoadManufacturingTextures();
+    world.LoadCorruptionSourceTexture();
 
     world.Generate();
     while(WindowShouldClose() == false) {
@@ -56,6 +57,7 @@ int main() {
         world.UpdateDrillAnimation(dt);
         world.UpdateProcessors(dt);
         world.UpdateSplitterConveyorAnimation(dt);
+        world.UpdateCorruption(dt);
 
         world.TransferItems();
         world.transferConveyorToProcessor();
@@ -66,11 +68,14 @@ int main() {
         world.OutputDrillResources();
         world.OutputProcessorResources();
 
+        world.UpdateCorruptionAttack(dt, player);
+
         BeginDrawing();
             ClearBackground(GREEN);
         
             BeginMode2D(camera);
                 world.Draw();
+                world.DrawCorruption();
                 world.DrawMachines();
                 world.DrawItems();
                 player.Draw();
@@ -85,6 +90,12 @@ int main() {
                     );
                 }
             EndMode2D();
+
+            DrawText(TextFormat("Player HP: %d", player.health), 10, 70, 20, RED);
+
+            DrawText(TextFormat("Source HP: %d", world.corruptionSourceHealth), 10, 100, 20, PURPLE);
+
+            DrawText(TextFormat("Corruption Active: %d", world.corruptionActive), 10, 130, 20, BLACK);
 
             if(world.isValidtile(mouseTileX, mouseTileY) && world.machinesTiles[mouseTileY][mouseTileX].type == Machines::DRILL) {
                 DrawText(

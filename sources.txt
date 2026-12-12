@@ -9,3 +9,4 @@ Z:/Programming/Fabricate/src/Rendering/Renderer.cpp
 Z:/Programming/Fabricate/src/Textures/Textures.cpp
 Z:/Programming/Fabricate/src/UI/InventoryUI.cpp
 Z:/Programming/Fabricate/src/UI/UI.cpp
+Z:/Programming/Fabricate/src/Corruption.cpp

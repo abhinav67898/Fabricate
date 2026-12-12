@@ -65,11 +65,28 @@ void HandleMachineSelection(Machines& selectedMachine) {
     }
 }
 
+void HandlePlayerAttacks(World& world, Player& player) {
+    if(IsKeyPressed(KEY_SPACE)) {
+        world.AttackCorruptionSource(player);
+    }
+}
+
 void HandleManualMining(Player& player, World& world, int mouseTileX, int mouseTileY) {
     if(!world.isValidtile(mouseTileX, mouseTileY)) {
         return;
     }
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        if(world.corruptionTiles[mouseTileY][mouseTileX] == Corruption::SOURCE) {
+            return;
+        }
+        if(world.corruptionTiles[mouseTileY][mouseTileX] == Corruption::CORRUPTED) {
+            if(world.corruptionActive) {
+                return;
+            } else {
+                world.corruptionTiles[mouseTileY][mouseTileX] = Corruption::NONE;
+                return;
+            }
+        }
         if(world.machinesTiles[mouseTileY][mouseTileX].type != Machines::DRILL) {
             switch(world.tiles[mouseTileY][mouseTileX]) {
                 case Terrain::IRON: 
@@ -226,4 +243,5 @@ void HandleInput(
     HandleMachinePlacement(player, world, mouseTileX, mouseTileY, selectedMachine, selectedDirection);
     collectFromStorage(world, inventory, mouseTileX, mouseTileY);
     HandleMachineRemoval(player, world, mouseTileX, mouseTileY);
+    HandlePlayerAttacks(world, player);
 }

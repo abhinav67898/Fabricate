@@ -22,12 +22,25 @@
 #include "../../assets/Sprites/gearHobberSprite.c"
 #include "../../assets/Sprites/assemblerSprite.c"
 #include "../../assets/Sprites/splitterConveyorSprite.c"
+#include "../../assets/Sprites/corruptionSourceSprite.c"
 
 void Player::LoadPlayerTexture() {
     Image playerImage = {(void*)charactersprite_data[0], 16, 16, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     
     playerTexture = LoadTextureFromImage(playerImage);
     SetTextureFilter(playerTexture, TEXTURE_FILTER_POINT);
+}
+
+void World::LoadCorruptionSourceTexture() {
+    for(int i = 0; i < CORRUPTIONSOURCESPRITE_FRAME_COUNT; i++) {
+        Image frame = {
+            (void*)corruptionsourcesprite_data[i],
+            16, 16, 1,
+            PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+        corruptionSourceTexture[i] = LoadTextureFromImage(frame);
+        SetTextureFilter(corruptionSourceTexture[i], TEXTURE_FILTER_POINT);
+    }
 }
 
 void World::LoadConveyorTextures() {

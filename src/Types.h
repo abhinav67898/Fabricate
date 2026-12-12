@@ -6,7 +6,8 @@ enum class Terrain {
     WATER,
     IRON,
     COPPER,
-    COAL
+    COAL,
+    CORRUPTION
 };
 
 enum class Machines {
@@ -45,6 +46,12 @@ enum class Items {
     GEAR_WHEEL,
     MECHANICAL_UNIT,
     COUNT
+};
+
+enum class Corruption {
+    NONE,
+    CORRUPTED,
+    SOURCE
 };
 
 struct SplitterData {

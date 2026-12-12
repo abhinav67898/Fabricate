@@ -11,7 +11,8 @@ class Player {
         float x = 200.0f;
         float y = 200.0f;
         float speed = 200.0f;
-        int health = 10;
+        int health = 100;
+        int maxHealth = 100;
 
         void Draw();
         void Update();

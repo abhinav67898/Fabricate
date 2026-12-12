@@ -31,8 +31,11 @@ void World::Generate() {
             };
             //Machine Generation
             machinesTiles[i][j].type = Machines::NONE;
+            //Corruption Generation
+            corruptionTiles[i][j] = Corruption::NONE;
         }
     }
+    corruptionTiles[corruptionSourceY][corruptionSourceX] = Corruption::SOURCE;
     UnloadImage(perlinNoise);
 }
 
@@ -70,6 +73,9 @@ bool World::canPlaceMachine(int x, int y, Machines machine, const playerInventor
         return false;
     }
     if(machinesTiles[y][x].type != Machines::NONE) {
+        return false;
+    }
+    if(corruptionTiles[y][x] != Corruption::NONE) {
         return false;
     }
     switch(machine) {
