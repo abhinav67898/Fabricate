@@ -8,6 +8,10 @@ Inspired by Factorio and Mindustry though.
 
 **Current Version:** `v.1.0.0-alpha6` - Alpha release
 
+![Fabricate gameplay](assets/Screenshots/gameplay.png)
+
+*An automated factory threatened by spreading corruption.*
+
 ## Working Mechanichs
 
 - Explore a 100 x 100 tiled world filled with deposits of iron, copper and water.
