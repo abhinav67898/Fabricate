@@ -57,9 +57,11 @@ void HandleMachineSelection(Machines& selectedMachine) {
         selectedMachine = Machines::ASSEMBLER;
     }
     //ToggleFullScreen
-    if(IsKeyPressed(KEY_F11)) {
-        ToggleBorderlessWindowed();
-    }
+    #ifndef __EMSCRIPTEN__
+        if(IsKeyPressed(KEY_F11)) {
+            ToggleBorderlessWindowed();
+        }
+    #endif
     if(IsKeyPressed(KEY_MINUS)) {
         selectedMachine = Machines::SPLITTER;
     }
